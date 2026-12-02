@@ -10,7 +10,7 @@ A local full-stack dispatch app: order creation, weighted assignment, station ov
 
 | 用户下单 | 派单工作台 |
 | --- | --- |
-| ![用户下单页面](docs/images/customer.png) | ![派单工作台](docs/images/dispatch.png) |
+| ![用户下单页面](docs/images/customer-live.png) | ![派单工作台](docs/images/dispatch.png) |
 
 | 订单列表 | 站点与工人 |
 | --- | --- |
