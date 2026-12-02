@@ -10,11 +10,11 @@ A local full-stack dispatch app: order creation, weighted assignment, station ov
 
 | 用户下单 | 派单工作台 |
 | --- | --- |
-| ![用户下单页面](docs/images/customer-live.png) | ![派单工作台](docs/images/dispatch.png) |
+| ![用户下单页面](docs/images/customer-live.png) | ![派单工作台](docs/images/dispatch-live.png) |
 
 | 订单列表 | 站点与工人 |
 | --- | --- |
-| ![订单列表](docs/images/orders.png) | ![站点与工人管理](docs/images/stations.png) |
+| ![订单列表](docs/images/orders-live.png) | ![站点与工人管理](docs/images/stations-live.png) |
 
 ## Features
 
@@ -31,8 +31,9 @@ A local full-stack dispatch app: order creation, weighted assignment, station ov
 
 ```bash
 git clone https://github.com/zihanxu330/enterprise-dispatch-platform.git
-cd enterprise-dispatch-platform/backend
-copy .env.example .env
+cd enterprise-dispatch-platform
+copy .env.example backend\.env
+cd backend
 npm ci
 npm start
 ```
@@ -41,7 +42,7 @@ npm start
 
 页面都从后端打开，不要用文件协议直接打开 HTML：
 
-- 客户下单：http://localhost:3000/client%20(1).html
+- 客户下单：http://localhost:3000/client.html
 - 企业管理：http://localhost:3000/enterprise.html
 - 站长：http://localhost:3000/station.html
 - 工人：http://localhost:3000/worker2.html
