@@ -1,8 +1,8 @@
 # Enterprise Dispatch Platform · 家政速派
 
-**一个展示订单生命周期的全栈调度应用。** 用户创建订单，调度员选择站点与工人，完成服务后记录评价；可选接入 DeepSeek 辅助派单。
+**一个带派单决策、会话和 MySQL 的全栈调度应用。** 客户下单后系统按技能、距离、评分、负荷和路程打分；站长可以改派，工人按同一套规则接单。
 
-A local full-stack demo of order creation, dispatch, completion and review, built with Node.js, Express and plain JavaScript.
+A local full-stack dispatch app: order creation, weighted assignment, station override, worker claim, completion and review. Node.js, Express, MySQL.
 
 [界面预览](#screenshots) · [本地运行](#quick-start) · [API 文档](docs/api.md) · [MIT License](LICENSE)
 
@@ -18,75 +18,66 @@ A local full-stack demo of order creation, dispatch, completion and review, buil
 
 ## Features
 
-- 订单创建、人工派单、完结、取消和服务评价。
-- 使用站点坐标计算 Haversine 距离，展示候选站点。
-- 可选 DeepSeek 辅助派单，返回候选站点、工人和理由。
-- 无 API Key 时使用人工派单，不发送模型请求。
-- 内存演示数据，启动无需配置数据库；重启后恢复初始数据。
+- 订单先保存为待派单，响应返回订单号和查看凭证；自动派单在响应之后运行。
+- 同一决策函数服务自动派单、站长推荐和工人待接列表：技能、营业状态、距离、评分、重叠负荷和路程。
+- 认领在事务里完成。订单仍是待派单且工人仍符合条件才成功。
+- 客户用查看凭证看自己的订单。企业、站长、工人使用 HttpOnly 会话。
+- 评价按原评分加真实评价混合写回，一条五星不会直接变成五分。
+- 工人休息或预约结束仍未完成时，在途订单退回待派单。
 
 ## Quick start
 
-### Local · Node.js 18+
+需要 Node.js 18+ 和 MySQL。
 
 ```bash
 git clone https://github.com/zihanxu330/enterprise-dispatch-platform.git
 cd enterprise-dispatch-platform/backend
+copy .env.example .env
 npm ci
 npm start
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)。无需 API Key 即可体验人工派单。
+在 `backend/.env` 填写数据库账号。首次启动会补齐调度相关字段；如果还没有企业账号，会创建 `admin` 并把密码写入 `ENTERPRISE_PASSWORD`。
 
-启用 AI 派单时，在启动服务的终端设置 `DEEPSEEK_API_KEY`。PowerShell 示例：
+页面都从后端打开，不要用文件协议直接打开 HTML：
 
-```powershell
-$env:DEEPSEEK_API_KEY = "your-api-key"
-npm start
-```
+- 客户下单：http://localhost:3000/client%20(1).html
+- 企业管理：http://localhost:3000/enterprise.html
+- 站长：http://localhost:3000/station.html
+- 工人：http://localhost:3000/worker2.html
 
-本地 Node 启动读取进程环境变量；Docker Compose 则从仓库根目录的 `.env` 读取配置。
+DeepSeek 只从备注里抽取技能标签，不负责选人。不配置 `DEEPSEEK_API_KEY` 时使用关键词抽取。
 
 ### Docker Compose
 
-在仓库根目录，将 `.env.example` 复制为 `.env`，不使用 AI 时将 Key 留空。
+在仓库根目录把 `.env.example` 复制为 `.env`。Compose 会启动 MySQL，并把库限制在本机容器里。企业端初始账号 `admin`，密码 `dispatch-admin`。
 
 ```bash
 docker compose up --build
 ```
 
-同样访问 [http://localhost:3000](http://localhost:3000)。
-
 ## Request flow
 
 ```mermaid
 flowchart LR
-  U[Browser] --> API[Express REST API]
-  API --> O[In-memory orders]
-  API --> M[Manual dispatch]
-  API -. optional .-> L[DeepSeek]
-  M --> O
-  L --> O
+  U[Browser] --> API[Express]
+  API --> DB[(MySQL)]
+  API --> D[decideDispatch]
+  D --> DB
+  API -. optional tags .-> L[DeepSeek]
 ```
 
-订单状态：`pending → enroute → done`；待派单订单可以转为 `cancelled`。模型调用失败时，订单保持待派单状态。
+状态：`pending → enroute → done`。待派单可以取消。在途订单可以因休息或超时退回 `pending`。
 
 ## Development
 
-从 `backend/` 运行：
+在 `backend/` 运行：
 
 ```bash
 npm test
 ```
 
-冒烟检查使用本地服务和演示数据，不请求 DeepSeek。
-
-| 目录 | 内容 |
-| --- | --- |
-| `backend/routes/` | 订单、站点与配置 API |
-| `backend/services/` | DeepSeek 客户端 |
-| `backend/data/seed.js` | 站点、工人和订单演示数据 |
-| `frontend/` | HTML、CSS 与 JavaScript 界面 |
-| `docs/` | API、架构与测试用例 |
+决策、回放和评分测试不访问数据库。登录锁定和接口测试会连接 `.env` 里的 MySQL，并在结束时删除自己写入的失败记录和会话。
 
 ## Project context
 
@@ -94,10 +85,9 @@ npm test
 
 ## Scope
 
-- 当前是本地演示应用，未实现用户认证、角色权限或数据库持久化。
-- AI 提供候选派单建议，不保证全局最优；实际业务需增加人工审核与约束。
-- 当前站点距离使用直线距离近似，不等于实际道路距离或实时交通 ETA。
-- 外部模型集成需要单独配置并验证；自动检查覆盖本地流程。
+- 本地运行，会话保存在 MySQL。登录失败次数也写在数据库里，重启进程不会清掉。
+- 路程按直线距离、每小时 30 公里估算，不是道路导航。
+- 模型只抽取备注标签。没有客户坐标的订单留给站长，不会编造坐标。
 
 [API reference](docs/api.md) · [Architecture](docs/architecture.md) · [Test cases](docs/test-cases.md)
 

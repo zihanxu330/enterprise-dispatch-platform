@@ -9,6 +9,27 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: cipass
+          MYSQL_DATABASE: housekeeping_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pcipass --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: cipass
+      DB_NAME: housekeeping_db
+      ENTERPRISE_USER: admin
+      ENTERPRISE_PASSWORD: ci-enterprise-pass
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +38,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
         working-directory: backend
-      - name: Smoke test
-        run: npm test
+      - name: Test
+        run: node --test --test-concurrency=1 services/dispatch.test.js services/replay.test.js services/rating.test.js services/auth.test.js services/http.test.js
         working-directory: backend

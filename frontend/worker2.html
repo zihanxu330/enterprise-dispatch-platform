@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家政阿姨端</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: #f5f7fa; color: #333; }
+
+/* 登录页 */
+#loginPage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.login-card {
+  background: #fff; border-radius: 16px; padding: 30px 24px; width: 100%; max-width: 360px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+.login-title { font-size: 20px; font-weight: 700; margin-bottom: 24px; text-align: center; }
+.form-item { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; }
+.form-input {
+  width: 100%; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 8px;
+  font-size: 15px; outline: none; transition: border-color .2s;
+}
+.form-input:focus { border-color: #3b82f6; }
+.btn-login {
+  width: 100%; padding: 13px; background: #3b82f6; color: #fff; border: none; border-radius: 8px;
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s;
+}
+.btn-login:hover { background: #2563eb; }
+.login-tip { font-size: 12px; color: #999; text-align: center; margin-top: 12px; }
+
+/* 主页面（登录后） */
+#mainPage { display: none; min-height: 100vh; flex-direction: column; }
+
+/* 头部 */
+.header { background: #fff; padding: 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eee; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; background: #3b82f6; color: #fff; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+.user-info .name { font-size: 18px; font-weight: 700; }
+.user-info .meta { font-size: 14px; color: #666; margin-top: 2px; }
+.status-switch { margin-left: auto; }
+.status-switch .switch { width: 50px; height: 26px; background: #10b981; border-radius: 13px; position: relative; cursor: pointer; }
+.status-switch .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: left .2s; }
+.status-switch .switch.off { background: #ccc; }
+.status-switch .switch.off::after { left: 26px; }
+
+/* 内容区 */
+.content { flex: 1; padding: 16px; overflow-y: auto; }
+.section-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+.order-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.order-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.order-id { font-size: 12px; color: #999; margin-bottom: 10px; }
+.order-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666; margin-bottom: 6px; }
+.order-price { font-size: 20px; font-weight: 700; color: #ef4444; margin: 12px 0; }
+.btn-accept { width: 100%; padding: 12px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.btn-accept:hover { background: #2563eb; }
+.btn-accept:disabled { background: #ccc; cursor: not-allowed; }
+.badge { float: right; padding: 4px 10px; background: #fef3c7; color: #d97706; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.badge-busy { background: #fee2e2; color: #dc2626; }
+.badge-done { background: #dcfce7; color: #16a34a; }
+
+/* 底部导航 */
+.footer { display: flex; background: #fff; border-top: 1px solid #eee; padding: 10px 0; }
+.footer-item { flex: 1; display: flex; flex-direction: column; align-items: center; color: #666; font-size: 12px; cursor: pointer; transition: color .2s; }
+.footer-item.active { color: #3b82f6; }
+.footer-item svg { width: 24px; height: 24px; margin-bottom: 4px; }
+
+/* Toast提示 */
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 14px; display: none; z-index: 1000; }
+.toast.show { display: block; }
+
+/* 加载动画 */
+.loading { text-align: center; padding: 40px 0; color: #999; }
+.spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid #f3f3f3; border-top: 3px solid #3b82f6; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-title">👩 阿姨端登录</div>
+    <div class="form-item">
+      <label class="form-label">工号</label>
+      <input class="form-input" id="loginId" placeholder="请输入工号" />
+    </div>
+    <div class="form-item">
+      <label class="form-label">密码</label>
+      <input class="form-input" id="loginPwd" type="password" placeholder="请输入密码" />
+    </div>
+    <button class="btn-login" onclick="doLogin()">登录</button>
+  </div>
+</div>
+
+<!-- 主页面 -->
+<div id="mainPage">
+  <!-- 头部 -->
+  <div class="header">
+    <div class="avatar" id="userAvatar">李</div>
+    <div class="user-info">
+      <div class="name" id="userName">李美华</div>
+      <div class="meta" id="userMeta">银川西夏区站 · ★4.9</div>
+    </div>
+    <div class="status-switch">
+      <div class="switch" id="statusSwitch" onclick="toggleStatus()"></div>
+      <div style="font-size:13px; color:#666; margin-top:4px; text-align:center" id="statusText">接单中</div>
+    </div>
+  </div>
+
+  <!-- 内容区 -->
+  <div class="content" id="contentArea"></div>
+
+  <!-- 底部导航 -->
+  <div class="footer">
+    <div class="footer-item active" onclick="switchTab('pending')" id="footer-pending">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      </svg>
+      <span>待服务</span>
+    </div>
+    <div class="footer-item" onclick="switchTab('progress')" id="footer-progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+      </svg>
+      <span>进行中</span>
+    </div>
+    <div class="footer-item" onclick="switchTab('history')" id="footer-history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" />
+      </svg>
+      <span>历史</span>
+    </div>
+    <div class="footer-item" onclick="switchTab('mine')" id="footer-mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// API 基础地址
+const API_BASE = '/api';
+
+let currentUser = null;
+let currentTab = 'pending';
+let allOrders = [];
+let allWorkers = [];
+let rankedPending = [];
+
+// ── Toast提示 ──────────────────────────────────────────────────────
+function toast(msg, dur = 2000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ── API 请求统一封装 ──────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const res = await fetch(API_BASE + path, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    ...opts
+  });
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error || e.msg || 'HTTP ' + res.status);
+  }
+  const result = await res.json();
+  if (result.code !== undefined && result.code !== 200 && result.code !== 0) {
+    throw new Error(result.msg || result.message || '请求失败');
+  }
+  return result.data || result;
+}
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+function jsAttr(value) {
+  return esc(JSON.stringify(String(value == null ? '' : value)));
+}
+
+// ── 登录逻辑（修复接口路径 /workers/login） ────────────────────────────────────────────────────────────
+async function doLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pwd = document.getElementById('loginPwd').value.trim();
+  
+  if (!id) return toast('请输入工号');
+  if (!pwd) return toast('请输入密码');
+  
+  try {
+    const btn = document.querySelector('.btn-login');
+    btn.textContent = '登录中...';
+    btn.disabled = true;
+    
+    // 修复：复数 /workers/login
+    const result = await api('/workers/login', {
+      method: 'POST',
+      body: JSON.stringify({ id, password: pwd })
+    });
+    
+    currentUser = result;
+    localStorage.setItem('currentWorkerId', currentUser.id);
+    
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainPage').style.display = 'flex';
+    
+    renderUserInfo();
+    await loadData();
+    renderContent();
+    toast('登录成功！');
+  } catch (error) {
+    toast('登录失败：' + error.message);
+    console.error('登录错误:', error);
+  } finally {
+    const btn = document.querySelector('.btn-login');
+    btn.textContent = '登录';
+    btn.disabled = false;
+  }
+}
+
+// ── 自动登录校验（修复 /workers/:id） ──────────────────────────────────────────────────
+async function checkLogin() {
+  try {
+    const session = await api('/session');
+    if (!session || session.role !== 'worker') return;
+    currentUser = session.profile;
+    localStorage.setItem('currentWorkerId', currentUser.id);
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainPage').style.display = 'flex';
+    renderUserInfo();
+    await loadData();
+    renderContent();
+  } catch (error) {
+    localStorage.removeItem('currentWorkerId');
+  }
+}
+
+// ── 加载订单、工人数据 ──────────────────────────────────────────────────────
+async function loadData() {
+  try {
+    const orders = await api('/orders');
+    allOrders = orders || [];
+    if (currentUser) {
+      try {
+        rankedPending = await api('/workers/' + currentUser.id + '/pending-orders') || [];
+      } catch (pendingError) {
+        rankedPending = [];
+      }
+    }
+    
+    const workers = await api('/workers');
+    allWorkers = workers || [];
+    
+    if (currentUser) {
+      const updated = allWorkers.find(w => w.id === currentUser.id);
+      if (updated) currentUser = updated;
+    }
+  } catch (error) {
+    console.error('加载数据失败:', error);
+    toast('加载数据失败');
+  }
+}
+
+// ── 渲染头部用户信息 ──────────────────────────────────────────────────
+function renderUserInfo() {
+  if (!currentUser) return;
+  
+  document.getElementById('userAvatar').textContent = currentUser.name ? currentUser.name[0] : '?';
+  document.getElementById('userName').textContent = currentUser.name || '未知';
+  
+  let stationName = '未知站点';
+  api('/stations')
+    .then(stations => {
+      const list = Array.isArray(stations) ? stations : [];
+      const station = list.find(s => s.id === currentUser.station_id);
+      if (station) {
+        stationName = station.name;
+        document.getElementById('userMeta').textContent = stationName + ' · ★' + (currentUser.rating || 0);
+      }
+    })
+    .catch(() => {});
+  document.getElementById('userMeta').textContent = stationName + ' · ★' + (currentUser.rating || 0);
+  
+  const switchEl = document.getElementById('statusSwitch');
+  const textEl = document.getElementById('statusText');
+  if (currentUser.status === 'available') {
+    switchEl.classList.remove('off');
+    textEl.textContent = '接单中';
+  } else {
+    switchEl.classList.add('off');
+    textEl.textContent = '休息中';
+  }
+}
+
+// ── 切换接单/休息状态 ──────────────────────────────────────────────────
+async function toggleStatus() {
+  if (!currentUser) return;
+  const newStatus = currentUser.status === 'available' ? 'rest' : 'available';
+  
+  try {
+    await api(`/workers/${currentUser.id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ status: newStatus })
+    });
+    currentUser.status = newStatus;
+    renderUserInfo();
+    toast(currentUser.status === 'available' ? '✅ 已开启接单' : '⏸️ 已暂停接单');
+    await loadData();
+    renderContent();
+  } catch (error) {
+    toast('切换状态失败：' + error.message);
+  }
+}
+
+// ── 底部标签页切换 ──────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.footer-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('footer-' + tab).classList.add('active');
+  renderContent();
+}
+
+// ── 渲染页面内容（待服务/进行中/历史/我的） ──────────────────────────────────────────────────
+function renderContent() {
+  const area = document.getElementById('contentArea');
+  if (!currentUser) {
+    area.innerHTML = '<div class="loading">请先登录</div>';
+    return;
+  }
+  
+  let html = '';
+  
+  // 待服务：本站点未分配订单
+  if (currentTab === 'pending') {
+    const pendingOrders = rankedPending.length
+      ? rankedPending
+      : allOrders.filter(o => o.status === 'pending' && !o.worker_id && o.station_id === currentUser.station_id);
+    html = `
+      <div class="section-title">📋 站点待派单 (${pendingOrders.length})</div>
+      ${pendingOrders.length === 0 ? 
+        '<div style="text-align:center; color:#999; padding:40px 0">🎉 暂无待派单订单</div>' : 
+        pendingOrders.map(o => `
+          <div class="order-card">
+            <span class="badge">待接单</span>
+            <div class="order-title">${esc(o.type_name || o.type || '家政服务')}</div>
+            <div class="order-id">${esc(o.id)}</div>
+            <div class="order-row">📍 ${esc(o.addr || '地址待补充')}</div>
+            <div class="order-row">📅 ${esc(o.date_str || o.date || '')} ${esc(o.time_slot || o.time || '')}</div>
+            <div class="order-price">¥${esc(o.price || 0)}.00 <span style="font-size:14px; color:#666; font-weight:normal">服务费</span></div>
+            ${o.recommended ? '<div class="order-row">推荐给你</div>' : ''}
+            ${o.dispatch_reason ? `<div class="order-row">${esc(o.dispatch_reason)}</div>` : ''}
+            <button class="btn-accept" onclick="acceptOrder(${jsAttr(o.id)})" ${currentUser.status !== 'available' ? 'disabled' : ''}>
+              ${currentUser.status === 'available' ? '接单' : '当前休息中'}
+            </button>
+          </div>
+        `).join('')
+      }
+    `;
+  }
+  
+  // 进行中：自己的enroute订单
+  else if (currentTab === 'progress') {
+    const progressOrders = allOrders.filter(o => 
+      o.worker_id === currentUser.id && o.status === 'enroute'
+    );
+    html = `
+      <div class="section-title">🔄 进行中订单 (${progressOrders.length})</div>
+      ${progressOrders.length === 0 ? 
+        '<div style="text-align:center; color:#999; padding:40px 0">暂无进行中订单</div>' : 
+        progressOrders.map(o => `
+          <div class="order-card">
+            <span class="badge badge-busy">服务中</span>
+            <div class="order-title">${esc(o.type_name || o.type || '家政服务')}</div>
+            <div class="order-id">${esc(o.id)}</div>
+            <div class="order-row">📍 ${esc(o.addr || '地址待补充')}</div>
+            <div class="order-row">📅 ${esc(o.date_str || o.date || '')} ${esc(o.time_slot || o.time || '')}</div>
+            <div class="order-price">¥${esc(o.price || 0)}.00</div>
+            <button class="btn-accept" style="background:#10b981" onclick="completeOrder(${jsAttr(o.id)})">完成服务</button>
+          </div>
+        `).join('')
+      }
+    `;
+  }
+  
+  // 历史订单：完成/取消
+  else if (currentTab === 'history') {
+    const historyOrders = allOrders.filter(o => 
+      o.worker_id === currentUser.id && (o.status === 'done' || o.status === 'cancelled')
+    );
+    html = `
+      <div class="section-title">📜 历史订单 (${historyOrders.length})</div>
+      ${historyOrders.length === 0 ? 
+        '<div style="text-align:center; color:#999; padding:40px 0">暂无历史订单</div>' : 
+        historyOrders.map(o => `
+          <div class="order-card">
+            <span class="badge ${o.status === 'done' ? 'badge-done' : 'badge-busy'}">
+              ${o.status === 'done' ? '已完成' : '已取消'}
+            </span>
+            <div class="order-title">${esc(o.type_name || o.type || '家政服务')}</div>
+            <div class="order-id">${esc(o.id)}</div>
+            <div class="order-row">📍 ${esc(o.addr || '地址待补充')}</div>
+            <div class="order-row">📅 ${esc(o.date_str || o.date || '')} ${esc(o.time_slot || o.time || '')}</div>
+            <div class="order-price">¥${o.price || 0}.00</div>
+            ${o.rating ? `<div style="color:#f59e0b">⭐ ${'★'.repeat(o.rating)}${'☆'.repeat(5-o.rating)}</div>` : ''}
+          </div>
+        `).join('')
+      }
+    `;
+  }
+  
+  // 我的个人信息页
+  else if (currentTab === 'mine') {
+    html = `
+      <div class="order-card">
+        <div class="order-title">👤 个人信息</div>
+        <div style="margin-top:12px; line-height:2.4">
+          <div><strong>工号：</strong>${esc(currentUser.id)}</div>
+          <div><strong>姓名：</strong>${esc(currentUser.name || '未知')}</div>
+          <div><strong>所属站点：</strong>${esc(currentUser.station_id || '未分配')}</div>
+          <div><strong>服务评分：</strong>⭐ ${esc(currentUser.rating || 0)}</div>
+          <div><strong>接单状态：</strong>${currentUser.status === 'available' ? '✅ 接单中' : '⏸️ 休息中'}</div>
+          <div><strong>联系电话：</strong>${esc(currentUser.phone || '未设置')}</div>
+        </div>
+        <button class="btn-accept" style="margin-top:16px; background:#ef4444" onclick="logout()">退出登录</button>
+      </div>
+    `;
+  }
+  
+  area.innerHTML = html;
+}
+
+// ── 接单接口（复用后台手动派单） ──────────────────────────────────────────────────────────
+async function acceptOrder(orderId) {
+  if (!currentUser) return toast('请先登录');
+  if (currentUser.status !== 'available') return toast('当前休息，无法接单');
+  
+  try {
+    await api(`/orders/${orderId}/dispatch`, {
+      method: 'PUT',
+      body: JSON.stringify({ workerId: currentUser.id })
+    });
+    toast('✅ 接单成功！');
+    await loadData();
+    renderContent();
+  } catch (error) {
+    toast('接单失败：' + error.message);
+  }
+}
+
+// ── 完成服务（修复接口 /orders/:id/complete） ──────────────────────────────────────────────────────
+async function completeOrder(orderId) {
+  if (!confirm('确认完成此订单？')) return;
+  try {
+    await api(`/orders/${orderId}/complete`, {
+      method: 'PUT'
+    });
+    toast('✅ 服务已完成！');
+    await loadData();
+    renderContent();
+  } catch (error) {
+    toast('操作失败：' + error.message);
+  }
+}
+
+// ── 退出登录 ──────────────────────────────────────────────────────
+async function logout() {
+  if (!confirm('确认退出登录？')) return;
+  await api('/logout', { method: 'POST' }).catch(() => {});
+  localStorage.removeItem('currentWorkerId');
+  currentUser = null;
+  allOrders = [];
+  document.getElementById('mainPage').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPwd').value = '';
+  toast('已退出登录');
+}
+
+// 30秒自动刷新订单
+let refreshInterval = null;
+function startAutoRefresh() {
+  if (refreshInterval) clearInterval(refreshInterval);
+  refreshInterval = setInterval(async () => {
+    if (currentUser) {
+      await loadData();
+      renderContent();
+    }
+  }, 30000);
+}
+
+// 页面初始化
+checkLogin().then(() => {
+  if (currentUser) startAutoRefresh();
+});
+
+// 页面关闭清除定时器
+window.addEventListener('beforeunload', () => {
+  if (refreshInterval) clearInterval(refreshInterval);
+});
+</script>
+</body>
+</html>

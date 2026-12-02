@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>速派家政 · 站长端</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+:root {
+  --ink: #0d0d0d;
+  --ink2: #444;
+  --ink3: #888;
+  --ink4: #bbb;
+  --bg: #f7f7f5;
+  --surface: #fff;
+  --border: #e8e8e4;
+  --green: #0f7a4e;
+  --green-soft: #ecfdf5;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --red: #c0392b;
+  --red-soft: #fff5f5;
+  --accent: #1a56db;
+  --accent-soft: #eff4ff;
+  --r: 14px;
+  --r-sm: 8px;
+  --r-xs: 6px;
+  --sh: 0 2px 8px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.04);
+}
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background: #e0e0da;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+@media (min-width: 520px) {
+  .app {
+    margin-top: 16px;
+    height: calc(100vh - 32px);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+}
+/* 登录页样式 */
+.login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--surface), var(--accent-soft));
+}
+.login-logo {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.login-subtitle {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-bottom: 32px;
+}
+.login-form {
+  width: 100%;
+  max-width: 320px;
+  background: var(--surface);
+  padding: 24px;
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+}
+.form-item {
+  margin-bottom: 16px;
+}
+.form-label {
+  display: block;
+  font-size: 13px;
+  color: var(--ink2);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.form-input {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+}
+.form-input:focus {
+  border-color: var(--accent);
+}
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.login-btn:disabled {
+  background: var(--ink4);
+  cursor: not-allowed;
+}
+.login-tip {
+  font-size: 11px;
+  color: var(--ink3);
+  text-align: center;
+  margin-top: 12px;
+}
+/* 管理页样式 */
+.manage-page {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+/* Header */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 16px 12px;
+  flex-shrink: 0;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.header-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.header-sub {
+  font-size: 12px;
+  color: var(--ink3);
+}
+.refresh-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink3);
+  transition: all .15s;
+}
+.refresh-btn:hover {
+  background: var(--border);
+}
+.logout-btn {
+  font-size: 12px;
+  color: var(--red);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.search-wrap {
+  margin-bottom: 12px;
+}
+.search-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 13px;
+  outline: none;
+}
+/* Tab */
+.tab-row {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: var(--r-sm);
+  padding: 3px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink3);
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh);
+}
+/* Scroll */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 16px 24px;
+  overscroll-behavior: contain;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+/* 加载 */
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink3);
+}
+/* Overview stats */
+.ov-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ov-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 14px;
+}
+.ov-n {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ov-l {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 4px;
+}
+/* Station card */
+.station-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.st-head {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.st-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.st-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.st-addr {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.st-stats {
+  display: flex;
+  gap: 12px;
+}
+.st-stat {
+  font-size: 12px;
+  color: var(--ink3);
+}
+.st-stat strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.st-op {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+}
+.st-op button {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+}
+/* Worker list */
+.worker-list {
+  padding: 0 16px;
+}
+.w-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.w-item:last-child {
+  border: none;
+}
+.w-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.w-status-dot.on {
+  background: var(--green);
+}
+.w-status-dot.off {
+  background: var(--ink4);
+}
+.w-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.w-info {
+  flex: 1;
+}
+.w-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+.w-meta {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 1px;
+}
+.w-status-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+.w-status-tag.on {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.w-status-tag.off {
+  background: #f0f0ee;
+  color: var(--ink4);
+}
+/* Order */
+.sec-hd {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--ink3);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.order-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  transition: box-shadow .15s;
+}
+.order-card:hover {
+  box-shadow: var(--sh);
+}
+.oc-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+.oc-type {
+  font-size: 13px;
+  font-weight: 600;
+}
+.oc-id {
+  font-size: 10px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.oc-meta {
+  font-size: 11px;
+  color: var(--ink3);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.oc-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+.oc-actions button {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.btn-blue {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.b-pending {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.b-enroute {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.b-done {
+  background: #f0f0ee;
+  color: var(--ink4);
+}
+.empty {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--ink3);
+}
+.empty-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+  opacity: .4;
+}
+.empty-txt {
+  font-size: 13px;
+}
+/* 弹窗浮层 */
+.overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 100;
+  align-items: flex-end;
+  backdrop-filter: blur(2px);
+}
+.overlay.show {
+  display: flex;
+}
+.sheet {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-height: 88%;
+  overflow-y: auto;
+  padding: 0 0 32px;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+.sheet::-webkit-scrollbar {
+  display: none;
+}
+.sheet-top {
+  padding: 12px 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+}
+.sheet-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+.sheet-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink3);
+}
+.sheet-body {
+  padding: 8px 16px 0;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.info-row:last-child {
+  border: none;
+}
+.info-key {
+  font-size: 13px;
+  color: var(--ink3);
+}
+.info-val {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: right;
+}
+.cta {
+  width: 100%;
+  padding: 12px;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.cta.green {
+  background: var(--green);
+}
+.cta.outline {
+  background: none;
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+}
+/* Toast 底部 */
+.toast {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 200;
+  opacity: 0;
+  transition: all .25s;
+  pointer-events: none;
+  max-width: 90%;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.panel {
+  display: none;
+}
+.panel.active {
+  display: block;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="toast" class="toast"></div>
+
+  <!-- 登录页 -->
+  <div class="login-page" id="loginPage">
+    <div class="login-logo">速派家政</div>
+    <div class="login-subtitle">站长端 · 站点管理系统</div>
+    <div class="login-form">
+      <div class="form-item">
+        <label class="form-label">站点编号</label>
+        <input class="form-input" id="siteIdInput" placeholder="例如：ST01、ST02、ST03">
+      </div>
+      <div class="form-item">
+        <label class="form-label">登录密码</label>
+        <input class="form-input" id="sitePwdInput" type="password" placeholder="请输入密码">
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="handleLogin()">登录</button>
+      <div class="login-tip">请输入站点编号和密码</div>
+    </div>
+  </div>
+
+  <!-- 管理页 -->
+  <div class="manage-page" id="managePage">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <div class="header-title">站点站长端</div>
+          <div class="header-sub" id="station-label"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="refresh-btn" onclick="refreshAll()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" /><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" /></svg>
+          </button>
+          <div class="logout-btn" onclick="handleLogout()">退出登录</div>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <input class="search-input" id="searchInput" placeholder="搜索阿姨/订单" oninput="onSearch()">
+      </div>
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('stations')">站点与人员</button>
+        <button class="tab-btn" onclick="switchTab('orders')">本站订单</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <!-- 站点面板 -->
+      <div id="panel-stations" class="panel active">
+        <div class="ov-grid">
+          <div class="ov-card">
+            <div class="ov-n" id="ov-stations">—</div>
+            <div class="ov-l">运营站点</div>
+          </div>
+          <div class="ov-card">
+            <div class="ov-n" style="color:var(--green)" id="ov-avail">—</div>
+            <div class="ov-l">空闲人员</div>
+          </div>
+          <div class="ov-card">
+            <div class="ov-n" id="ov-total">—</div>
+            <div class="ov-l">全部保洁</div>
+          </div>
+          <div class="ov-card">
+            <div class="ov-n" style="color:var(--amber)" id="ov-busy">—</div>
+            <div class="ov-l">服务中</div>
+          </div>
+        </div>
+        <div id="station-list"></div>
+      </div>
+      <!-- 订单面板 -->
+      <div id="panel-orders" class="panel">
+        <div class="sec-hd">进行中订单</div>
+        <div id="ord-active"></div>
+        <div class="sec-hd" style="margin-top:12px">待派单</div>
+        <div id="ord-pending"></div>
+        <div class="sec-hd" style="margin-top:12px">历史订单</div>
+        <div id="ord-done"></div>
+      </div>
+    </div>
+    <!-- 底部弹窗 -->
+    <div class="overlay" id="overlay" onclick="closeSheet(event)">
+      <div class="sheet">
+        <div class="sheet-top">
+          <div class="sheet-title" id="sheet-title"></div>
+          <button class="sheet-close" onclick="closeSheet()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body" id="sheet-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 环境配置
+// ============================================================
+const API_BASE = '/api';
+
+// ============================================================
+// 全局变量
+// ============================================================
+let _stations = [];
+let _orders = [];
+let _allStations = [];  // 从数据库加载的站点列表
+let searchKey = '';
+let currentTab = 'stations';
+let refreshTimer = null;
+let currentStationId = null;
+// 注：默认密码 123456 的兜底逻辑已经挪到后端 /api/stations/login 里处理
+
+// ============================================================
+// 工具函数
+// ============================================================
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(API_BASE + path, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    ...opts
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `请求失败 ${res.status}`);
+  }
+  const result = await res.json();
+  // 兼容 { code: 200, data: ... } 和 { success: true, data: ... }
+  if (result.code !== undefined && result.code !== 200 && result.code !== 0) {
+    throw new Error(result.msg || result.message || '请求失败');
+  }
+  return result.data || result;
+}
+
+// 状态文本映射
+const SC = {
+  pending: { label: '待派单', cls: 'b-pending' },
+  enroute: { label: '服务中', cls: 'b-enroute' },
+  done: { label: '已完成', cls: 'b-done' },
+};
+function badge(s) {
+  const c = SC[s] || { label: s, cls: 'b-done' };
+  return `<span class="badge ${c.cls}">${c.label}</span>`;
+}
+
+// ============================================================
+// 从数据库加载站点列表
+// ============================================================
+async function loadStationList() {
+  try {
+    _allStations = await api('/stations');
+    console.log('✅ 从数据库加载站点列表:', _allStations.map(s => s.id));
+    return _allStations;
+  } catch (e) {
+    console.error('❌ 加载站点列表失败:', e);
+    toast('加载站点列表失败，请检查网络');
+    return [];
+  }
+}
+
+// ============================================================
+// 登录逻辑
+// ============================================================
+async function handleLogin() {
+  const siteId = document.getElementById('siteIdInput').value.trim().toUpperCase();
+  const sitePwd = document.getElementById('sitePwdInput').value.trim();
+
+  if (!siteId || !sitePwd) {
+    toast('请输入站点编号和密码');
+    return;
+  }
+
+  // 禁用按钮防止重复点击
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = '登录中...';
+
+  try {
+    const station = await api('/stations/login', {
+      method: 'POST',
+      body: JSON.stringify({ id: siteId, password: sitePwd })
+    });
+
+    currentStationId = siteId;
+    localStorage.setItem('currentStationId', siteId);
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('managePage').style.display = 'flex';
+    document.getElementById('station-label').textContent = station.name || '站点管理';
+    await refreshAll();
+    
+    // 启动自动刷新（每30秒）
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(refreshAll, 30000);
+    
+    toast('✅ 登录成功！欢迎 ' + station.name);
+  } catch (e) {
+    console.error('登录失败:', e);
+    toast('登录失败：' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '登录';
+  }
+}
+
+// ============================================================
+// 退出登录
+// ============================================================
+async function handleLogout() {
+  if (!confirm('确认退出登录？')) return;
+  await api('/logout', { method: 'POST' }).catch(() => {});
+  localStorage.removeItem('currentStationId');
+  currentStationId = null;
+  clearInterval(refreshTimer);
+  refreshTimer = null;
+  
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('managePage').style.display = 'none';
+  document.getElementById('siteIdInput').value = '';
+  document.getElementById('sitePwdInput').value = '';
+  toast('已退出登录');
+}
+
+// ============================================================
+// 检查登录状态（自动登录）
+// ============================================================
+async function checkLogin() {
+  try {
+    const session = await api('/session');
+    if (!session || session.role !== 'station') return;
+    currentStationId = session.id;
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('managePage').style.display = 'flex';
+    document.getElementById('station-label').textContent = session.name || '站点管理';
+    await refreshAll();
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(refreshAll, 30000);
+  } catch (e) {
+    localStorage.removeItem('currentStationId');
+  }
+}
+
+// ============================================================
+// Tab 切换
+// ============================================================
+function switchTab(t) {
+  currentTab = t;
+  const tabs = ['stations', 'orders'];
+  tabs.forEach((n, i) => {
+    const btn = document.querySelectorAll('.tab-btn')[i];
+    if (btn) btn.classList.toggle('active', n === t);
+    const panel = document.getElementById(`panel-${n}`);
+    if (panel) panel.classList.toggle('active', n === t);
+  });
+  if (t === 'stations') renderStations();
+  if (t === 'orders') renderOrders();
+}
+
+// ============================================================
+// 搜索
+// ============================================================
+function onSearch() {
+  searchKey = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (currentTab === 'stations') renderStations();
+  else renderOrders();
+}
+
+// ============================================================
+// 刷新所有数据
+// ============================================================
+async function refreshAll() {
+  try {
+    document.getElementById('station-list').innerHTML = '<div class="loading">加载中...</div>';
+    document.getElementById('ord-active').innerHTML = '<div class="loading">加载中...</div>';
+    
+    // 加载数据
+    const [stations, orders] = await Promise.all([
+      api('/stations'),
+      api('/orders')
+    ]);
+    
+    _stations = stations;
+    _orders = orders;
+    
+    renderStations();
+    renderOrders();
+    toast('✅ 数据已刷新');
+  } catch (e) {
+    console.error('刷新失败:', e);
+    toast('刷新失败：' + e.message);
+  }
+}
+
+// ============================================================
+// 渲染站点与人员
+// ============================================================
+function renderStations() {
+  // 只展示当前登录的站点
+  const station = _stations.find(s => s.id === currentStationId);
+  if (!station) {
+    document.getElementById('station-list').innerHTML = 
+      `<div class="empty"><div class="empty-icon">🏠</div><div class="empty-txt">站点数据加载失败</div></div>`;
+    return;
+  }
+
+  let workers = station.workers || [];
+  if (searchKey) {
+    workers = workers.filter(w => 
+      w.name.toLowerCase().includes(searchKey) || 
+      w.id.toLowerCase().includes(searchKey)
+    );
+  }
+
+  const avail = workers.filter(w => w.status === 'available').length;
+  const busy = workers.filter(w => w.status !== 'available').length;
+
+  document.getElementById('ov-stations').textContent = 1;
+  document.getElementById('ov-avail').textContent = avail;
+  document.getElementById('ov-total').textContent = workers.length;
+  document.getElementById('ov-busy').textContent = busy;
+
+  let html = '';
+  html += `<div class="station-card">
+    <div class="st-head">
+      <div class="st-name-row">
+        <div class="st-name">${esc(station.name)}</div>
+        <span class="badge ${avail > 0 ? 'b-enroute' : 'b-done'}">${avail}/${workers.length}空闲</span>
+      </div>
+      <div class="st-addr">📍${esc(station.address || station.addr || '无地址')}</div>
+      <div class="st-stats">
+        <div class="st-stat"><strong>${avail}</strong> 空闲</div>
+        <div class="st-stat"><strong>${workers.length - avail}</strong> 在岗</div>
+      </div>
+      <div class="st-op">
+        <button onclick="openStationForm(${jsAttr(station.id)})">编辑站点</button>
+        <button onclick="openWorkerForm(${jsAttr(station.id)})">新增保洁</button>
+      </div>
+    </div>
+    <div class="worker-list">
+      ${workers.length === 0 ? '<div class="empty-txt" style="padding:10px">暂无保洁人员</div>' : workers.map(w => `
+        <div class="w-item" onclick="showWorkerDetail(${jsAttr(station.id)},${jsAttr(w.id)})">
+          <div class="w-status-dot ${w.status === 'available' ? 'on' : 'off'}"></div>
+          <div class="w-avatar">${esc((w.name || '?')[0])}</div>
+          <div class="w-info">
+            <div class="w-name">${esc(w.id)} ${esc(w.name)}</div>
+            <div class="w-meta">${esc(w.skill || '家政保洁')} · ★${esc(w.rating)} · 接单${esc(w.orders || 0)}</div>
+          </div>
+          <div class="w-status-tag ${w.status === 'available' ? 'on' : 'off'}">${w.status === 'available' ? '空闲' : '服务中'}</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+  document.getElementById('station-list').innerHTML = html;
+}
+
+// ============================================================
+// 渲染订单
+// ============================================================
+function renderOrders() {
+  let orders = [..._orders].filter(o => o.station_id === currentStationId);
+  if (searchKey) {
+    orders = orders.filter(o => 
+      (o.id && o.id.toLowerCase().includes(searchKey)) || 
+      (o.addr && o.addr.toLowerCase().includes(searchKey)) || 
+      (o.type_name && o.type_name.toLowerCase().includes(searchKey))
+    );
+  }
+  const enroute = orders.filter(o => o.status === 'enroute');
+  const pending = orders.filter(o => o.status === 'pending');
+  const done = orders.filter(o => o.status === 'done');
+
+  document.getElementById('ord-active').innerHTML = enroute.length === 0 
+    ? `<div class="empty-txt" style="padding:10px">暂无进行订单</div>` 
+    : enroute.map(o => orderCard(o, false)).join('');
+  
+  document.getElementById('ord-pending').innerHTML = pending.length === 0 
+    ? `<div class="empty-txt" style="padding:10px">暂无待派订单</div>` 
+    : pending.map(o => orderCard(o, true)).join('');
+  
+  document.getElementById('ord-done').innerHTML = done.length === 0 
+    ? `<div class="empty-txt" style="padding:10px">暂无完成订单</div>` 
+    : done.map(o => orderCard(o, false)).join('');
+}
+
+// ============================================================
+// 订单卡片
+// ============================================================
+function jsAttr(value) {
+  return esc(JSON.stringify(String(value == null ? '' : value)));
+}
+
+function orderCard(o, showAssign) {
+  const station = _stations.find(s => s.id === o.station_id);
+  const freeWorkers = station ? station.workers.filter(w => w.status === 'available') : [];
+  const typeName = o.type_name || o.type || '未知服务';
+  const address = o.addr || '无地址';
+  const dateStr = o.date_str || o.date || '';
+  const timeStr = o.time_slot || o.time || '';
+  const dateTime = (dateStr || timeStr) ? `${dateStr} ${timeStr}`.trim() : '';
+
+  return `<div class="order-card" onclick="showOrderDetail(${jsAttr(o.id)})">
+    <div class="oc-hd">
+      <div>
+        <div class="oc-type">${esc(typeName)}</div>
+        <div class="oc-id">${esc(o.id || '')}</div>
+      </div>
+      ${badge(o.status)}
+    </div>
+    <div class="oc-meta">
+      <span>📍${esc(address.substring(0, 14))}${address.length > 14 ? '…' : ''}</span>
+      ${dateTime ? `<span>${esc(dateTime)}</span>` : ''}
+      <span style="font-weight:600">¥${esc(o.price || 0)}</span>
+    </div>
+    ${showAssign && station ? `<div class="oc-actions"><button class="btn-blue" onclick="event.stopPropagation();openAssign(${jsAttr(o.id)},${jsAttr(station.id)})">指派保洁(${freeWorkers.length}人空闲)</button></div>` : ''}
+  </div>`;
+}
+
+// ============================================================
+// 弹窗
+// ============================================================
+function closeSheet(e) {
+  if (e && e.target !== document.getElementById('overlay')) return;
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ============================================================
+// 编辑站点
+// ============================================================
+function openStationForm(editId = null) {
+  const station = _stations.find(s => s.id === currentStationId);
+  document.getElementById('sheet-title').textContent = '编辑站点';
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="form-item">
+      <label class="form-label">站点名称</label>
+      <input class="form-input" id="sName" value="${esc(station?.name || '')}" disabled>
+    </div>
+    <div class="form-item">
+      <label class="form-label">站点地址</label>
+      <input class="form-input" id="sAddr" value="${esc(station?.address || station?.addr || '')}" placeholder="详细地址">
+    </div>
+    <div class="form-item">
+      <label class="form-label">负责人</label>
+      <input class="form-input" id="sMgr" value="${esc(station?.manager || '')}" placeholder="负责人姓名">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="cta green" onclick="saveStation(${jsAttr(station.id)})">保存</button>
+      <button class="cta outline" onclick="closeSheet()">取消</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+async function saveStation(id) {
+  const address = document.getElementById('sAddr').value.trim();
+  const mgr = document.getElementById('sMgr').value.trim();
+  try {
+    await api(`/stations/${id}`, { 
+      method: 'PUT', 
+      body: JSON.stringify({ address, manager: mgr }) 
+    });
+    toast('站点信息保存成功');
+    closeSheet();
+    await refreshAll();
+  } catch (e) {
+    toast('保存失败：' + e.message);
+  }
+}
+
+// ============================================================
+// 新增/编辑保洁
+// ============================================================
+function openWorkerForm(stationId, editWid = null) {
+  const st = _stations.find(s => s.id === stationId);
+  let worker = editWid ? st?.workers?.find(w => w.id === editWid) : null;
+  const title = worker ? '编辑保洁' : '新增保洁';
+  document.getElementById('sheet-title').textContent = title;
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="form-item">
+      <label class="form-label">所属站点</label>
+      <input class="form-input" value="${esc(st?.name || '')}" disabled>
+    </div>
+    <div class="form-item">
+      <label class="form-label">姓名</label>
+      <input class="form-input" id="wName" value="${esc(worker?.name || '')}" placeholder="保洁姓名">
+    </div>
+    <div class="form-item">
+      <label class="form-label">联系电话</label>
+      <input class="form-input" id="wPhone" value="${esc(worker?.phone || '')}" placeholder="手机号">
+    </div>
+    <div class="form-item">
+      <label class="form-label">服务评分(0-5)</label>
+      <input class="form-input" id="wRate" value="${esc(worker?.rating || 4.8)}" type="number" step="0.1" min="0" max="5">
+    </div>
+    ${worker ? '' : `<div class="form-item">
+      <label class="form-label">登录密码</label>
+      <input class="form-input" id="wPwd" type="password" placeholder="至少 6 位">
+    </div>`}
+    <div class="form-item">
+      <label class="form-label">接单状态</label>
+      <select class="form-input" id="wStatus">
+        <option value="available" ${worker?.status === 'available' ? 'selected' : ''}>空闲接单</option>
+        <option value="busy" ${worker?.status === 'busy' ? 'selected' : ''}>服务中</option>
+        <option value="rest" ${worker?.status === 'rest' ? 'selected' : ''}>休息</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="cta green" onclick="saveWorker(${jsAttr(stationId)},${jsAttr(editWid || '')})">保存</button>
+      <button class="cta outline" onclick="closeSheet()">取消</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+async function saveWorker(sid, wid) {
+  const name = document.getElementById('wName').value.trim();
+  const phone = document.getElementById('wPhone').value.trim();
+  const rate = Number(document.getElementById('wRate').value);
+  const wStatus = document.getElementById('wStatus').value;
+  const password = wid ? '' : document.getElementById('wPwd').value;
+  
+  if (!name) return toast('姓名不能为空');
+  if (isNaN(rate) || rate < 0 || rate > 5) return toast('评分0~5');
+  if (!wid && password.length < 6) return toast('密码至少 6 位');
+  
+  try {
+    if (wid) {
+      await api(`/stations/${sid}/workers/${wid}`, { 
+        method: 'PUT', 
+        body: JSON.stringify({ name, phone, rating: rate, status: wStatus }) 
+      });
+    } else {
+      await api(`/stations/${sid}/workers`, { 
+        method: 'POST', 
+        body: JSON.stringify({ name, phone, rating: rate, status: wStatus, password }) 
+      });
+    }
+    toast('保洁信息保存成功');
+    closeSheet();
+    await refreshAll();
+  } catch (e) {
+    toast('保存失败：' + e.message);
+  }
+}
+
+// ============================================================
+// 指派订单
+// ============================================================
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+async function openAssign(orderId, stationId) {
+  let ranked = [];
+  let summary = '';
+  try {
+    const rec = await api('/orders/' + orderId + '/recommend');
+    ranked = rec.candidates || [];
+    summary = rec.reason || '';
+  } catch (e) {
+    const st = _stations.find(s => s.id === stationId);
+    ranked = (st?.workers || []).filter(w => w.status === 'available').map(w => ({
+      workerId: w.id,
+      workerName: w.name,
+      rating: w.rating,
+      reason: ''
+    }));
+  }
+  if (ranked.length === 0) return toast(summary || '没有可指派的保洁');
+
+  let html = `<div style="margin-bottom:12px;font-weight:500">${esc(summary || '按同一套分数排序')}</div>`;
+  ranked.forEach((w, index) => {
+    html += `<div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer"
+      onclick="doAssign(${jsAttr(orderId)},${jsAttr(w.workerId)})">
+      <div style="font-weight:600">${index === 0 ? '推荐 · ' : ''}${esc(w.workerId)} ${esc(w.workerName)}</div>
+      <div style="font-size:12px;color:var(--ink3)">${w.score != null ? '总分 ' + esc(w.score) + ' · ' : ''}★${esc(w.rating)} ${esc(w.reason || '')}</div>
+    </div>`;
+  });
+  document.getElementById('sheet-title').textContent = '指派保洁';
+  document.getElementById('sheet-body').innerHTML = html;
+  document.getElementById('overlay').classList.add('show');
+}
+
+async function doAssign(orderId, workerId) {
+  try {
+    await api(`/orders/${orderId}/dispatch`, { 
+      method: 'PUT', 
+      body: JSON.stringify({ workerId }) 
+    });
+    toast('✅ 派单成功！');
+    closeSheet();
+    await refreshAll();
+  } catch (e) {
+    toast('派单失败：' + e.message);
+  }
+}
+
+// ============================================================
+// 完结订单
+// ============================================================
+async function completeOrder(orderId) {
+  if (!confirm('确认完结此订单？')) return;
+  try {
+    await api(`/orders/${orderId}/complete`, { method: 'PUT' });
+    toast('✅ 订单已完结');
+    closeSheet();
+    await refreshAll();
+  } catch (e) {
+    toast('操作失败：' + e.message);
+  }
+}
+
+// ============================================================
+// 查看保洁详情
+// ============================================================
+async function showWorkerDetail(sid, wid) {
+  const st = _stations.find(s => s.id === sid);
+  const w = st?.workers?.find(x => x.id === wid);
+  if (!w) return toast('保洁信息不存在');
+  
+  const myOrders = _orders.filter(o => o.worker_id === wid);
+  const doneNum = myOrders.filter(o => o.status === 'done').length;
+  
+  document.getElementById('sheet-title').textContent = `${w.name} 保洁详情`;
+  document.getElementById('sheet-body').innerHTML = `
+    <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);margin-bottom:10px">
+      <div style="width:50px;height:50px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold">${w.name[0]}</div>
+      <div>
+        <div style="font-size:16px;font-weight:700">${w.id} ${w.name}</div>
+        <div style="font-size:12px;color:var(--ink3)">${w.skill || '家政保洁'}</div>
+        <div style="margin-top:6px">${w.status === 'available' ? '<span class="badge b-enroute">空闲接单</span>' : '<span class="badge b-pending">服务中</span>'}</div>
+      </div>
+    </div>
+    <div class="info-row"><span class="info-key">所属站点</span><span class="info-val">${esc(st?.name || '')}</span></div>
+    <div class="info-row"><span class="info-key">联系电话</span><span class="info-val">${esc(w.phone || '无')}</span></div>
+    <div class="info-row"><span class="info-key">服务评分</span><span class="info-val">★${esc(w.rating)}</span></div>
+    <div class="info-row"><span class="info-key">总接单</span><span class="info-val">${esc(w.orders || 0)}单</span></div>
+    <div class="info-row"><span class="info-key">已完成</span><span class="info-val">${esc(doneNum)}单</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="cta outline" onclick="openWorkerForm(${jsAttr(sid)},${jsAttr(wid)})">编辑保洁</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+// ============================================================
+// 订单详情
+// ============================================================
+async function showOrderDetail(orderId) {
+  const o = _orders.find(x => x.id === orderId);
+  if (!o) return toast('订单不存在');
+  
+  const st = _stations.find(s => s.id === o.station_id);
+  const worker = st?.workers?.find(w => w.id === o.worker_id);
+  
+  document.getElementById('sheet-title').textContent = o.type_name || o.type || '订单详情';
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="info-row"><span class="info-key">订单编号</span><span class="info-val" style="font-family:monospace">${esc(o.id)}</span></div>
+    <div class="info-row"><span class="info-key">订单状态</span><span class="info-val">${badge(o.status)}</span></div>
+    <div class="info-row"><span class="info-key">服务地址</span><span class="info-val">${esc(o.addr || '无')}</span></div>
+    <div class="info-row"><span class="info-key">预约时间</span><span class="info-val">${esc((o.date_str || o.date || '') + ' ' + (o.time_slot || o.time || ''))}</span></div>
+    <div class="info-row"><span class="info-key">服务价格</span><span class="info-val" style="font-weight:700">¥${esc(o.price || 0)}</span></div>
+    ${worker ? `<div class="info-row"><span class="info-key">服务人员</span><span class="info-val">${esc(worker.name)} ★${esc(worker.rating)}</span></div>` : '<div class="info-row"><span class="info-key">服务人员</span><span class="info-val">未分配</span></div>'}
+    ${o.note ? `<div class="info-row"><span class="info-key">备注</span><span class="info-val">${esc(o.note)}</span></div>` : ''}
+    ${o.status === 'enroute' ? `<button class="cta green" onclick="completeOrder(${jsAttr(o.id)})">完结订单</button>` : ''}`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+(async function init() {
+  await checkLogin();
+})();
+</script>
+</body>
+</html>

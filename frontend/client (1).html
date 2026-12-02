@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>速派家政 · 我的服务</title>
+<style>
+/* ===== Apple 风格现代重置 & 变量 ===== */
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+:root{
+  --ink:#1d1d1f;
+  --ink2:#424245;
+  --ink3:#86868b;
+  --ink4:#aeaeb2;
+  --bg:#f5f5f7;
+  --surface:#ffffff;
+  --border:rgba(0,0,0,.08);
+  --border-light:rgba(0,0,0,.04);
+  --accent:#0071e3;
+  --accent-soft:#f2f7fd;
+  --accent-press:#005ebd;
+  --green:#1d8042;
+  --green-soft:#eafaf0;
+  --amber:#b25e00;
+  --amber-soft:#fff7eb;
+  --red:#d70015;
+  --red-soft:#ffebeb;
+  
+  /* 圆角 — 更柔和 */
+  --r:18px;
+  --r-sm:10px;
+  --r-xs:6px;
+  
+  /* 阴影 — 更轻更弥散 */
+  --sh:0 2px 8px rgba(0,0,0,.04), 0 0 0 1px rgba(0,0,0,.02);
+  --sh-md:0 8px 24px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+  --sh-lg:0 20px 60px rgba(0,0,0,.10), 0 0 0 1px rgba(0,0,0,.02);
+  
+  /* 曲线 */
+  --ease:cubic-bezier(.25, .1, .25, 1);
+  --ease-spring:cubic-bezier(.34, 1.56, .64, 1);
+}
+
+html,body{
+  height:100%;
+  background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','PingFang SC','Hiragino Sans GB',system-ui,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== App 主体容器 ===== */
+.app{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  max-width:460px;
+  margin:0 auto;
+  background:var(--bg);
+  position:relative;
+  overflow:hidden;
+  transition:opacity .5s ease;
+}
+
+@media(min-width:600px){
+  .app{
+    margin-top:max(16px,2vh);
+    height:min(calc(100vh - 32px),calc(100dvh - 32px));
+    border-radius:28px;
+    box-shadow:0 20px 60px rgba(0,0,0,.12);
+    border:1px solid rgba(0,0,0,.03);
+  }
+}
+
+/* ===== 🖥️ 桌面版宽屏精细适配 (Apple Layout) ===== */
+@media(min-width:1024px){
+  body{
+    background:radial-gradient(circle at 50% 0%, rgba(0,113,227,0.04), transparent 50%), #eaeaea;
+  }
+  .app{
+    max-width:1280px;
+    width:94vw;
+    height:min(880px,calc(100vh - 56px));
+    margin:28px auto;
+    border-radius:28px;
+    box-shadow:0 24px 80px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.04);
+    border:0.5px solid rgba(0,0,0,.06);
+  }
+  .panel{
+    top:64px !important;
+  }
+  .nav{
+    position:absolute;
+    top:14px !important;
+    background:rgba(255,255,255,.85);
+    backdrop-filter:blur(24px) saturate(1.6);
+  }
+}
+
+/* 桌面头部（简约） */
+.app-header{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  height:60px;
+  flex-shrink:0;
+  background:rgba(255,255,255,.7);
+  backdrop-filter:blur(24px) saturate(1.6);
+  -webkit-backdrop-filter:blur(24px) saturate(1.6);
+  border-bottom:0.5px solid rgba(0,0,0,.05);
+  z-index:40;
+}
+.app-header-brand{
+  position:absolute;
+  left:28px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color:var(--ink);
+}
+.app-header-brand .dotmark{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 8px rgba(0,113,227,0.3);
+}
+
+/* Segmented Control 导航栏 */
+.nav{
+  position:absolute;
+  top:14px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:50;
+  display:flex;
+  gap:2px;
+  background:rgba(255,255,255,.7);
+  backdrop-filter:blur(20px) saturate(1.6);
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  padding:4px;
+  border-radius:40px;
+  box-shadow:0 2px 10px rgba(0,0,0,.03), 0 0 0 1px rgba(0,0,0,.04);
+  border:0.5px solid rgba(0,0,0,.02);
+}
+.nav-btn{
+  padding:7px 20px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--ink2);
+  border:none;
+  background:none;
+  border-radius:30px;
+  cursor:pointer;
+  transition:all .2s var(--ease);
+  white-space:nowrap;
+  position:relative;
+}
+.nav-btn.active{
+  background:var(--ink);
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.dot{
+  position:absolute;
+  top:4px;
+  right:8px;
+  width:6px;
+  height:6px;
+  background:var(--red);
+  border-radius:50%;
+  display:none;
+  border:1px solid #fff;
+}
+.dot.show{
+  display:block;
+}
+@media(min-width:1024px){
+  .nav-btn{
+    padding:8px 24px;
+    font-size:14px;
+  }
+}
+
+/* ===== Panels 面板 ===== */
+.panel{
+  display:none;
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+}
+.panel.active{
+  display:flex;
+  flex-direction:column;
+}
+.scroll{
+  flex:1;
+  overflow-y:auto;
+  padding:76px 16px 24px;
+  overscroll-behavior:contain;
+}
+.scroll::-webkit-scrollbar{
+  display:none;
+}
+
+/* 下单面板 */
+#panel-order{
+  flex-direction:column;
+}
+#amap-wrap{
+  flex:1;
+  min-height:200px;
+  position:relative;
+  background:#dde4ee;
+  overflow:hidden;
+}
+#amap{
+  position:absolute;
+  inset:0;
+}
+.map-hint{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--ink3);
+  font-size:13px;
+  pointer-events:none;
+  background:rgba(245,245,247,0.6);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.map-hint svg{
+  opacity:.35;
+  color:var(--accent);
+}
+
+/* 地图站点标记呼吸灯 — 更细腻的 Apple 风格脉冲 */
+.station-pulse-active {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  position: relative;
+  cursor: pointer;
+  transition: transform .2s var(--ease);
+}
+.station-pulse-active:hover{
+  transform: scale(1.2);
+}
+.station-pulse-active::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: map-ripple 1.8s infinite ease-out;
+  pointer-events: none;
+  opacity: 0.6;
+}
+@keyframes map-ripple {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+.station-pulse-inactive {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink4);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+
+/* 下单面板底部卡片 (iOS Sheet UI) */
+.bottom-card{
+  background:var(--surface);
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -6px 30px rgba(0,0,0,.05);
+  overflow-y:auto;
+  max-height:74%;
+  flex-shrink:0;
+  border-top:0.5px solid rgba(0,0,0,.05);
+}
+.bottom-card::-webkit-scrollbar{
+  display:none;
+}
+.card-handle{
+  width:36px;
+  height:4px;
+  background:rgba(0,0,0,0.10);
+  border-radius:2px;
+  margin:12px auto 0;
+}
+.card-inner{
+  padding:14px 18px 24px;
+}
+
+/* 搜索地址行 — 聚焦光晕更柔和 */
+.search-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--bg);
+  border-radius:var(--r-sm);
+  padding:11px 14px;
+  border:1.5px solid transparent;
+  transition:all .2s var(--ease);
+}
+.search-row:focus-within{
+  border-color:var(--accent);
+  background:var(--surface);
+  box-shadow:0 0 0 4px rgba(0,113,227,0.10);
+}
+.search-row svg{
+  flex-shrink:0;
+  color:var(--ink3);
+}
+.search-input{
+  flex:1;
+  border:none;
+  background:none;
+  font-size:15px;
+  color:var(--ink);
+  outline:none;
+  font-weight:400;
+}
+.search-input::placeholder{
+  color:var(--ink4);
+}
+.loc-btn{
+  flex-shrink:0;
+  padding:6px 14px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:none;
+  border-radius:30px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.loc-btn:hover{
+  background:#e1effe;
+}
+.loc-btn:active{
+  transform:scale(0.95);
+}
+
+/* 表单展开区 */
+.order-fields{
+  display:none;
+  margin-top:14px;
+  animation:slideUp .35s var(--ease-spring);
+}
+.order-fields.open{
+  display:block;
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* 最近站点 — 更轻的蓝色背景 */
+.nearest{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:rgba(0,113,227,0.04);
+  border:0.5px solid rgba(0,113,227,0.10);
+  border-radius:var(--r-sm);
+  padding:12px 14px;
+  margin-bottom:14px;
+}
+.nearest-ico{
+  width:36px;
+  height:36px;
+  background:var(--accent);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 4px 10px rgba(0,113,227,0.15);
+}
+.nearest-ico svg{
+  color:#fff;
+}
+.nearest-name{
+  font-size:14px;
+  font-weight:600;
+  color:var(--accent);
+}
+.nearest-sub{
+  font-size:12px;
+  color:var(--ink3);
+  margin-top:2px;
+}
+.nearest-avail{
+  font-size:12px;
+  color:var(--green);
+  margin-top:2px;
+  font-weight:600;
+}
+
+/* 表单控件 */
+.form-section{
+  margin-bottom:14px;
+}
+.form-label{
+  font-size:11px;
+  font-weight:600;
+  color:var(--ink3);
+  letter-spacing:.04em;
+  margin-bottom:6px;
+  display:block;
+  text-transform:uppercase;
+}
+.form-ctrl{
+  width:100%;
+  padding:11px 13px;
+  border:1px solid rgba(0,0,0,.10);
+  border-radius:var(--r-sm);
+  font-size:14px;
+  color:var(--ink);
+  background:var(--surface);
+  outline:none;
+  transition:all .2s var(--ease);
+  appearance:none;
+  -webkit-appearance:none;
+}
+.form-ctrl:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(0,113,227,0.08);
+  background:var(--surface);
+}
+select.form-ctrl {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2386868b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  background-size: 10px 6px;
+}
+textarea.form-ctrl{
+  height:64px;
+  resize:none;
+  line-height:1.5;
+}
+.grid2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+/* 费用明细行 — 改为白底加边框，更清爽 */
+.price-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 16px;
+  background:var(--surface);
+  border-radius:var(--r-sm);
+  border:0.5px solid rgba(0,0,0,0.06);
+  margin-bottom:14px;
+}
+.price-num{
+  font-size:24px;
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:-.02em;
+}
+.price-label{
+  font-size:11px;
+  color:var(--ink3);
+  margin-top:2px;
+}
+.price-meta{
+  text-align:right;
+  font-size:12px;
+  color:var(--ink3);
+}
+.price-meta div:first-child{
+  font-weight:600;
+  color:var(--ink2);
+}
+
+/* 主 CTA 按钮 — Apple 风格圆角 */
+.cta{
+  width:100%;
+  padding:14px;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:980px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  letter-spacing:.01em;
+  transition:all .2s var(--ease);
+}
+.cta:hover{
+  background:var(--accent-press);
+}
+.cta:active{
+  transform:scale(.97);
+}
+.cta.outline{
+  background:none;
+  color:var(--ink);
+  border:1px solid rgba(0,0,0,.12);
+}
+.cta.outline:hover{
+  background:var(--bg);
+}
+
+.sec-hd{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.08em;
+  color:var(--ink3);
+  margin-bottom:12px;
+  padding-top:4px;
+  text-transform:uppercase;
+}
+
+/* 卡片样式 — 更精致的圆角与阴影 */
+.card{
+  background:var(--surface);
+  border:0.5px solid var(--border-light);
+  border-radius:var(--r);
+  padding:16px 18px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:all .2s var(--ease);
+  box-shadow:var(--sh);
+}
+.card:hover{
+  box-shadow:var(--sh-md);
+  transform:translateY(-1px);
+}
+.card:active{
+  transform:scale(.98);
+}
+.card-hd{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+.card-title{
+  font-size:16px;
+  font-weight:600;
+  color:var(--ink);
+}
+.card-sub{
+  font-size:12px;
+  color:var(--ink3);
+  margin-top:4px;
+}
+.card-meta{
+  font-size:12px;
+  color:var(--ink3);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:10px;
+}
+
+/* 进行中卡片 — 顶部渐变绿条更细 */
+.active-order-card{
+  background:var(--surface);
+  border:0.5px solid var(--border-light);
+  border-radius:var(--r);
+  padding:16px 18px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:all .2s var(--ease);
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--sh);
+}
+.active-order-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  background:linear-gradient(90deg, var(--green), #4ee286);
+}
+.active-order-card:hover{
+  box-shadow:0 8px 24px rgba(28,122,65,0.08);
+  transform:translateY(-1px);
+}
+
+/* 状态徽章 */
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:600;
+  white-space:nowrap;
+}
+.b-pending{background:var(--amber-soft);color:var(--amber)}
+.b-enroute{background:var(--green-soft);color:var(--green)}
+.b-done{background:var(--bg);color:var(--ink3)}
+.b-cancelled{background:var(--red-soft);color:var(--red)}
+
+/* iOS / Apple Sheet Overlay */
+.overlay{
+  display:none;
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.35);
+  z-index:100;
+  align-items:flex-end;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.overlay.show{
+  display:flex;
+  animation:fadeIn .25s var(--ease);
+}
+@keyframes fadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+.sheet{
+  background:var(--surface);
+  border-radius:24px 24px 0 0;
+  width:100%;
+  max-height:88%;
+  overflow-y:auto;
+  padding:0 0 32px;
+  animation:sheetUp .38s var(--ease-spring);
+}
+@keyframes sheetUp{
+  from{transform:translateY(32px);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+.sheet::-webkit-scrollbar{
+  display:none;
+}
+.sheet-top{
+  padding:12px 18px 0;
+  display:flex;
+  justify-content:center;
+  position:sticky;
+  top:0;
+  background:var(--surface);
+  z-index:1;
+}
+.sheet-handle{
+  width:36px;
+  height:4px;
+  background:rgba(0,0,0,0.10);
+  border-radius:2px;
+}
+.sheet-close{
+  position:absolute;
+  right:16px;
+  top:8px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:var(--bg);
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink3);
+  transition:all .2s;
+}
+.sheet-close:hover{
+  background:rgba(0,0,0,0.06);
+}
+.sheet-body{
+  padding:16px 20px 0;
+}
+.sheet-title{
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:2px;
+}
+
+.info-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:13px 0;
+  border-bottom:0.5px solid var(--border-light);
+}
+.info-row:last-child{
+  border:none;
+}
+.info-key{
+  font-size:14px;
+  color:var(--ink3);
+}
+.info-val{
+  font-size:14px;
+  color:var(--ink);
+  font-weight:500;
+  text-align:right;
+  max-width:60%;
+}
+.ai-banner{
+  background:var(--accent-soft);
+  border:0.5px solid rgba(0,113,227,0.12);
+  border-radius:var(--r-sm);
+  padding:12px 14px;
+  margin:14px 0;
+}
+.ai-banner-title{
+  font-size:12px;
+  font-weight:700;
+  color:var(--accent);
+  margin-bottom:4px;
+}
+.ai-banner-body{
+  font-size:13px;
+  color:var(--ink2);
+  line-height:1.5;
+}
+
+/* 进度追踪线 */
+.track-steps{
+  display:flex;
+  align-items:flex-start;
+  margin:20px 0;
+}
+.step{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  flex:1;
+  position:relative;
+}
+.step-dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:var(--border);
+  z-index:1;
+  border:2px solid var(--surface);
+}
+.step-dot.done{
+  background:var(--green);
+}
+.step-dot.active{
+  background:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+.step-line{
+  position:absolute;
+  top:5px;
+  left:50%;
+  right:-50%;
+  height:2px;
+  background:var(--border);
+  z-index:0;
+}
+.step-line.done{
+  background:var(--green);
+}
+.step:last-child .step-line{
+  display:none;
+}
+.step-label{
+  font-size:11px;
+  color:var(--ink3);
+  margin-top:8px;
+  text-align:center;
+}
+.step-label.active{
+  color:var(--accent);
+  font-weight:600;
+}
+.step-label.done{
+  color:var(--green);
+}
+
+/* Toast */
+.toast{
+  position:absolute;
+  top:76px;
+  left:50%;
+  transform:translateX(-50%) translateY(-8px);
+  background:rgba(29,29,31,0.96);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  color:#fff;
+  padding:12px 24px;
+  border-radius:var(--r-sm);
+  font-size:14px;
+  font-weight:500;
+  white-space:nowrap;
+  z-index:200;
+  opacity:0;
+  transition:all .3s var(--ease-spring);
+  pointer-events:none;
+  max-width:90%;
+  text-align:center;
+  box-shadow:var(--sh-lg);
+}
+.toast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+.empty{
+  text-align:center;
+  padding:64px 20px;
+  color:var(--ink3);
+}
+.empty-icon{
+  font-size:44px;
+  margin-bottom:12px;
+  opacity:.4;
+}
+.empty-txt{
+  font-size:15px;
+}
+
+/* ===== 💻 桌面端布局强化 ===== */
+@media(min-width:1024px){
+  /* 下单面板双列并排 */
+  #panel-order{
+    flex-direction:row;
+    gap:24px;
+    padding:24px 28px 28px;
+    background:var(--bg);
+  }
+  #amap-wrap{
+    flex:1.45;
+    min-height:0;
+    border-radius:var(--r);
+    box-shadow:var(--sh);
+    border:0.5px solid rgba(0,0,0,0.06);
+  }
+  .bottom-card{
+    flex:0 0 410px;
+    max-width:410px;
+    width:410px;
+    max-height:none;
+    border-radius:var(--r);
+    box-shadow:var(--sh);
+    border:0.5px solid rgba(0,0,0,0.06);
+  }
+  .card-handle{
+    display:none;
+  }
+  .card-inner{
+    padding:24px 24px 28px;
+  }
+
+  /* 宽屏下的列表自适应网格 */
+  #panel-myorders .scroll{
+    padding:36px 56px 56px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .sec-hd{
+    font-size:12px;
+    margin-top:8px;
+  }
+  #list-active,#list-pending{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:16px;
+  }
+  .empty,#panel-myorders .scroll > div[style]{
+    grid-column:1/-1;
+  }
+
+  /* 模态卡片式的详情弹窗 */
+  .overlay{
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .sheet{
+    width:480px;
+    max-height:80vh;
+    border-radius:24px;
+    box-shadow:var(--sh-lg);
+    border:0.5px solid rgba(0,0,0,0.08);
+  }
+  .sheet-top{
+    border-radius:24px 24px 0 0;
+  }
+}
+
+/* ===== 启动屏 (jiajia 签名) 样式 ===== */
+#loading-screen{
+  --ls-bg-0:#08090c;
+  --ls-bg-1:#0f1218;
+  --ls-ink-1:#f5f0e6;
+  --ls-ink-2:#d9c9a3;
+  --ls-accent:#7fd9d1;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:radial-gradient(circle at 50% 38%, var(--ls-bg-1) 0%, var(--ls-bg-0) 70%);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  transition:opacity .6s ease, visibility .6s ease;
+}
+#loading-screen.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.ls-stage{
+  position:relative;
+  width:min(78vw,420px);
+  display:flex;
+  justify-content:center;
+}
+.ls-stage::before{
+  content:"";
+  position:absolute;
+  inset:-18% -10%;
+  background:radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 60%);
+  pointer-events:none;
+  filter:blur(2px);
+}
+#loading-screen svg{
+  width:100%;
+  height:auto;
+  display:block;
+  overflow:visible;
+}
+.ls-signature-path{
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.ls-stroke-glow{
+  stroke:var(--ls-accent);
+  stroke-width:7;
+  opacity:.18;
+  filter:blur(4px);
+}
+.ls-stroke-main{
+  stroke:url(#ls-inkGradient);
+  stroke-width:3.1;
+}
+.ls-progress-line-glow{
+  stroke:var(--ls-accent);
+  stroke-width:8;
+  opacity:.35;
+  filter:blur(5px);
+}
+.ls-progress-line-main{
+  stroke:var(--ls-accent);
+  stroke-width:3.5;
+}
+.ls-i-dot{
+  fill:url(#ls-inkGradient);
+  opacity:0;
+  transform-origin:634px 85px;
+  transform:scale(0);
+  transition:all .4s var(--ease-spring);
+}
+.ls-i-dot.active{
+  opacity:1;
+  transform:scale(1);
+  filter:drop-shadow(0 0 8px var(--ls-accent));
+}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="ls-stage">
+    <svg id="ls-sigSvg" viewBox="0 0 803 451" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ls-inkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"  stop-color="#f5f0e6"/>
+          <stop offset="55%" stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#d9c9a3"/>
+        </linearGradient>
+      </defs>
+      <g id="ls-strokeGroupGlow"></g>
+      <g id="ls-strokeGroupMain"></g>
+      <circle class="ls-i-dot" id="ls-iDot" cx="480" cy="20" r="5.5" />
+    </svg>
+  </div>
+</div>
+
+<div class="app">
+  <div id="toast" class="toast"></div>
+
+  <div class="app-header">
+    <div class="app-header-brand"><span class="dotmark"></span>速派家政</div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchTab('order')">下单</button>
+    <button class="nav-btn" onclick="switchTab('myorders')">我的服务<span id="active-dot" class="dot"></span></button>
+  </nav>
+
+  <div id="panel-order" class="panel active">
+    <div id="amap-wrap">
+      <div id="amap"></div>
+      <div class="map-hint" id="map-hint">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        <span>银川市家政服务地图</span>
+        <span style="font-size:11px">配置高德 Key 后显示实时地图</span>
+      </div>
+    </div>
+    <div class="bottom-card">
+      <div class="card-handle"></div>
+      <div class="card-inner">
+        <div class="search-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input class="search-input" id="addr-input" placeholder="输入服务地址…" onfocus="expandForm()" oninput="onAddrInput(this.value)">
+          <button class="loc-btn" onclick="locateUser();expandForm()">📍 定位</button>
+        </div>
+        <div class="order-fields" id="order-fields">
+          <div style="height:12px"></div>
+          <div class="nearest">
+            <div class="nearest-ico">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div>
+              <div class="nearest-name" id="nearest-name">计算最近站点…</div>
+              <div class="nearest-sub" id="nearest-meta">请输入或定位服务地址</div>
+              <div class="nearest-avail" id="nearest-avail"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <label class="form-label">服务类型</label>
+            <select class="form-ctrl" id="svc-type" onchange="onTypeChange()">
+              <option value="daily">日常保洁（3小时）</option>
+              <option value="deep">深度清洁（6小时）</option>
+              <option value="appliance">家电清洗</option>
+              <option value="moving">搬家整理</option>
+              <option value="nanny">月嫂护理</option>
+              <option value="elderly">养老陪护</option>
+            </select>
+          </div>
+          <div class="grid2">
+            <div class="form-section">
+              <label class="form-label">服务日期</label>
+              <input class="form-ctrl" type="date" id="svc-date">
+            </div>
+            <div class="form-section">
+              <label class="form-label">时间段</label>
+              <select class="form-ctrl" id="svc-time">
+                <option>09:00 – 12:00</option>
+                <option>10:00 – 13:00</option>
+                <option>13:00 – 16:00</option>
+                <option>14:00 – 17:00</option>
+                <option>16:00 – 19:00</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="form-section">
+              <label class="form-label">房间面积</label>
+              <select class="form-ctrl" id="svc-area">
+                <option>60㎡以下</option>
+                <option>60–100㎡</option>
+                <option>100–150㎡</option>
+                <option>150㎡以上</option>
+              </select>
+            </div>
+            <div class="form-section">
+              <label class="form-label">联系电话</label>
+              <input class="form-ctrl" type="tel" id="svc-phone" placeholder="手机号">
+            </div>
+          </div>
+          <div class="form-section">
+            <label class="form-label">备注要求</label>
+            <textarea class="form-ctrl" id="svc-note" placeholder="特殊需求、家里有宠物等…"></textarea>
+          </div>
+          <div class="price-row">
+            <div>
+              <div class="price-num">¥ <span id="price-num">198</span></div>
+              <div class="price-label">预估服务费用</div>
+            </div>
+            <div class="price-meta">
+              <div id="price-type">日常保洁</div>
+              <div>含标准耗材</div>
+            </div>
+          </div>
+          <button class="cta" onclick="submitOrder()">立即呼叫服务</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-myorders" class="panel">
+    <div class="scroll">
+      <div class="sec-hd">进行中</div>
+      <div id="list-active"></div>
+      <div class="sec-hd" style="margin-top:12px">待确认</div>
+      <div id="list-pending"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="closeSheet(event)">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div class="sheet-handle"></div>
+        <button class="sheet-close" onclick="closeSheet()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '/api';
+const AMAP_KEY = '595046e75e7a5b2d230d98626a7908b0';
+let priceMap = {}, typeNames = {}, _nearestStation = null;
+let map = null, geocoder = null, marker = null, amapLoaded = false;
+let cachedOrders = [];
+let stationMarkers = [];
+let orderLat = null;
+let orderLng = null;
+
+// ========== 统一 API 响应处理 ==========
+async function api(path, opts = {}) {
+  const res = await fetch(API_BASE + path, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    ...opts
+  });
+  if (!res.ok) { 
+    const e = await res.json().catch(() => ({})); 
+    throw new Error(e.error || 'HTTP ' + res.status); 
+  }
+  const result = await res.json();
+  if (result.code !== undefined) {
+    if (result.code !== 200) throw new Error(result.msg || '请求失败');
+    return result.data;
+  }
+  return result.data || result;
+}
+
+function toast(msg, dur) {
+  dur = dur || 2600;
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ========== 初始化 ==========
+async function init() {
+  try {
+    const cfg = await api('/config');
+    priceMap = cfg.priceMap || {};
+    typeNames = cfg.typeNames || {};
+    document.getElementById('svc-date').valueAsDate = new Date(Date.now() + 86400000);
+    await refreshBadge();
+    loadAmap();
+    simulateLocation();
+    await loadOrders();
+  } catch(e) { 
+    toast('后端连接失败，请启动服务器'); 
+    console.error(e);
+  }
+}
+
+function readOrderTokens() {
+  try { return JSON.parse(localStorage.getItem('jiajia_order_tokens') || '[]'); }
+  catch (e) { return []; }
+}
+
+function rememberOrder(id, viewToken) {
+  const list = readOrderTokens().filter(item => item.id !== id);
+  list.unshift({ id, viewToken });
+  localStorage.setItem('jiajia_order_tokens', JSON.stringify(list.slice(0, 30)));
+}
+
+async function loadOrders() {
+  try {
+    const tokens = readOrderTokens().map(item => item.viewToken).filter(Boolean);
+    if (!tokens.length) {
+      cachedOrders = [];
+      return [];
+    }
+    cachedOrders = await api('/orders/mine', {
+      method: 'POST',
+      body: JSON.stringify({ tokens })
+    });
+    return cachedOrders;
+  } catch(e) {
+    cachedOrders = [];
+    return [];
+  }
+}
+
+// ========== 高德地图 ==========
+function loadAmap() {
+  if (amapLoaded) return; 
+  amapLoaded = true;
+  const s = document.createElement('script');
+  s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + AMAP_KEY + '&callback=initMap';
+  document.head.appendChild(s);
+}
+
+window.initMap = function() {
+  map = new AMap.Map('amap', { zoom: 13, center: [106.1706, 38.5026] });
+  AMap.plugin(['AMap.Geocoder', 'AMap.Geolocation'], function() {
+    geocoder = new AMap.Geocoder({ radius: 1000 });
+    map.on('click', function(e) { pinLocation(e.lnglat); expandForm(); });
+  });
+  document.getElementById('map-hint').style.display = 'none';
+  loadStationsOnMap();
+};
+
+// 渲染站点标记（带呼吸灯）
+async function loadStationsOnMap() {
+  try {
+    const stations = await api('/stations');
+    if (!stations || !Array.isArray(stations)) return;
+
+    stationMarkers.forEach(m => map.remove(m));
+    stationMarkers = [];
+
+    stations.forEach(s => {
+      const lat = s.lat || s.latitude;
+      const lng = s.lng || s.longitude;
+      if (!lat || !lng) return;
+
+      const availCount = (s.workers || []).filter(w => w.status === 'available').length;
+      const isActive = availCount > 0;
+      const markerClass = isActive ? 'station-pulse-active' : 'station-pulse-inactive';
+
+      const sMarker = new AMap.Marker({
+        position: [lng, lat],
+        map: map,
+        offset: new AMap.Pixel(-7, -7),
+        zIndex: 120,
+        content: `<div class="${markerClass}"></div>`,
+        title: s.name
+      });
+
+      sMarker.on('click', function() {
+        const infoContent = `
+          <div style="padding:6px; font-size:13px; line-height:1.7; min-width:170px; font-family:-apple-system,BlinkMacSystemFont,sans-serif;">
+            <div style="font-weight:600; margin-bottom:2px; color:#1d1d1f;">${esc(s.name)}</div>
+            <div style="color:#86868b; font-size:11px; margin-bottom:6px;">${esc(s.address || '银川服务网点')}</div>
+            <div style="color:#1d8042; font-size:12px; font-weight:600; margin-bottom:8px;">可用人员：${esc(availCount)} 人</div>
+            <button onclick="selectStationFromMap(${jsAttr(s.id)})" style="
+              width:100%; padding:7px 0; background:#0071e3; color:#fff; border:none; 
+              border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s;
+            ">选择此站点下单</button>
+          </div>
+        `;
+        const infoWindow = new AMap.InfoWindow({
+          offset: new AMap.Pixel(0, -12),
+          content: infoContent
+        });
+        infoWindow.open(map, sMarker.getPosition());
+      });
+
+      stationMarkers.push(sMarker);
+    });
+
+    if (stationMarkers.length > 0) {
+      map.setFitView(stationMarkers, false, [60, 60, 60, 60], 15);
+    }
+  } catch (e) {
+    console.error('地图站点渲染失败:', e);
+  }
+}
+
+async function selectStationFromMap(stationId) {
+  try {
+    const stations = await api('/stations');
+    const selected = stations.find(s => s.id === stationId);
+    if (!selected) return;
+
+    _nearestStation = selected;
+    document.getElementById('nearest-name').textContent = selected.name || '未知站点';
+    document.getElementById('nearest-meta').textContent = '📍 已在地图上手动选择此服务站';
+    const availCount = (selected.workers || []).filter(w => w.status === 'available').length;
+    document.getElementById('nearest-avail').textContent = availCount + ' 名人员可用';
+    document.getElementById('addr-input').value = selected.name;
+    expandForm();
+    toast(`已选定服务站点: ${selected.name}`);
+    if (map) map.clearInfoWindow();
+  } catch (e) {
+    console.error('选择站点失败:', e);
+  }
+}
+
+function pinLocation(lnglat) {
+  if (marker) map.remove(marker);
+  marker = new AMap.Marker({ 
+    position: lnglat, 
+    map: map,
+    icon: new AMap.Icon({
+      size: new AMap.Size(26, 34),
+      image: 'https://a.amap.com/jsapi_demos/static/demo-center/icons/poi-marker-red.png',
+      imageSize: new AMap.Size(26, 34)
+    }),
+    offset: new AMap.Pixel(-13, -34)
+  });
+  map.panTo(lnglat); 
+  map.setZoom(15);
+  const lat = lnglat.lat || lnglat[1], lng = lnglat.lng || lnglat[0];
+  fetchNearest(lat, lng);
+}
+
+async function fetchNearest(lat, lng) {
+  try {
+    const r = await fetch(API_BASE + '/stations/nearest?lat=' + lat + '&lng=' + lng);
+    const d = await r.json();
+    const data = d.data || d;
+    _nearestStation = data.station || data;
+    orderLat = parseFloat(lat);
+    orderLng = parseFloat(lng);
+    document.getElementById('nearest-name').textContent = _nearestStation.name || '未知站点';
+    document.getElementById('nearest-meta').textContent = 
+      (data.distanceKm || '?') + 'km · 预计' + (data.etaMinutes || '?') + '分钟到达';
+    document.getElementById('nearest-avail').textContent = 
+      (data.availableWorkers || 0) + ' 名人员可用';
+  } catch(e) {
+    console.error('获取最近站点失败:', e);
+    document.getElementById('nearest-name').textContent = '站点获取失败';
+  }
+}
+
+function simulateLocation() {
+  const lat = 38.5026 + (Math.random() - 0.5) * 0.02;
+  const lng = 106.1706 + (Math.random() - 0.5) * 0.02;
+  fetchNearest(lat, lng);
+}
+
+function locateUser() {
+  if (!map) { loadAmap(); setTimeout(locateUser, 800); return; }
+  const geo = new AMap.Geolocation({ enableHighAccuracy: true, timeout: 5000 });
+  geo.getCurrentPosition(function(status, result) {
+    if (status === 'complete') pinLocation(result.position); 
+    else {
+      toast('定位失败，使用默认位置');
+      simulateLocation();
+    }
+  });
+}
+
+function onAddrInput(v) {
+  if (!v || !geocoder) return;
+  geocoder.getLocation(v, function(status, result) {
+    if (status === 'complete' && result.geocodes.length > 0) {
+      pinLocation(result.geocodes[0].location);
+    }
+  });
+}
+
+function expandForm() { 
+  document.getElementById('order-fields').classList.add('open'); 
+}
+
+// ========== Tab 切换 ==========
+var TABS = ['order', 'myorders'];
+function switchTab(t) {
+  TABS.forEach(function(n, i) {
+    document.querySelectorAll('.nav-btn')[i].classList.toggle('active', n === t);
+    document.getElementById('panel-' + n).classList.toggle('active', n === t);
+  });
+  if (t === 'myorders') renderMyOrders();
+  refreshBadge();
+}
+
+async function refreshBadge() {
+  try {
+    await loadOrders();
+    const n = cachedOrders.filter(o => o.status === 'pending' || o.status === 'enroute').length;
+    document.getElementById('active-dot').classList.toggle('show', n > 0);
+  } catch(e) {
+    console.error('刷新徽章失败:', e);
+  }
+}
+
+// ========== 提交订单 ==========
+async function submitOrder() {
+  const type = document.getElementById('svc-type').value;
+  const addr = (document.getElementById('addr-input').value || '').trim();
+  const phone = (document.getElementById('svc-phone').value || '').trim();
+  if (!addr || addr === '银川（定位点）') {
+    toast('请先输入或定位服务地址');
+    return;
+  }
+  if (!phone) {
+    toast('请填写手机号');
+    return;
+  }
+  try {
+    const o = await api('/orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: type,
+        addr: addr,
+        phone: phone,
+        note: document.getElementById('svc-note').value || '',
+        date: document.getElementById('svc-date').value || '今日',
+        time: document.getElementById('svc-time').value || '09:00-12:00',
+        stationId: _nearestStation ? _nearestStation.id : '',
+        lat: orderLat,
+        lng: orderLng,
+      }),
+    });
+    if (o && o.viewToken) rememberOrder(o.id, o.viewToken);
+    toast('订单已提交，正在安排服务人员');
+    document.getElementById('order-fields').classList.remove('open');
+    document.getElementById('addr-input').value = '';
+    setTimeout(() => {
+      switchTab('myorders');
+      renderMyOrders();
+    }, 1200);
+  } catch(e) { 
+    toast('下单失败：' + e.message); 
+    console.error(e);
+  }
+}
+
+// ========== 状态标签 ==========
+const SC = {
+  pending: { label: '待确认', cls: 'b-pending' },
+  enroute: { label: '服务中', cls: 'b-enroute' },
+  done: { label: '已完成', cls: 'b-done' },
+  cancelled: { label: '已取消', cls: 'b-cancelled' },
+};
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+function jsAttr(value) {
+  return esc(JSON.stringify(String(value == null ? '' : value)));
+}
+
+function badge(s) {
+  const c = SC[s] || { label: s, cls: 'b-pending' };
+  return '<span class="badge ' + c.cls + '">' + c.label + '</span>';
+}
+
+async function renderMyOrders() {
+  try {
+    await loadOrders();
+    const active = cachedOrders.filter(o => o.status === 'enroute');
+    const pending = cachedOrders.filter(o => o.status === 'pending');
+
+    document.getElementById('list-active').innerHTML = active.length
+      ? active.map(o => '<div class="active-order-card" onclick="showDetail(' + jsAttr(o.id) + ')">' +
+          '<div class="card-hd"><div><div class="card-title">' + esc(o.type_name || o.type) + '</div><div class="card-sub">' + esc(o.id) + '</div></div>' + badge('enroute') + '</div>' +
+          '<div class="card-meta">📍 ' + esc(o.addr) + '</div>' +
+          '<div class="card-meta">' + esc(o.date_str || o.date) + ' ' + esc(o.time_slot || o.time) + ' · <strong style="color:var(--ink)">¥' + esc(o.price) + '</strong></div>' +
+          '</div>').join('')
+      : '<div class="empty"><div class="empty-icon">✨</div><div class="empty-txt">暂无进行中的服务</div></div>';
+
+    document.getElementById('list-pending').innerHTML = pending.length
+      ? pending.map(o => '<div class="card" onclick="showDetail(' + jsAttr(o.id) + ')">' +
+          '<div class="card-hd"><div><div class="card-title">' + esc(o.type_name || o.type) + '</div><div class="card-sub">' + esc(o.id) + '</div></div>' + badge('pending') + '</div>' +
+          '<div class="card-meta">📍 ' + esc(o.addr) + '</div>' +
+          '<div class="card-meta">' + esc(o.date_str || o.date) + ' ' + esc(o.time_slot || o.time) + ' · <strong style="color:var(--ink)">¥' + esc(o.price) + '</strong></div>' +
+          '</div>').join('')
+      : '<div style="font-size:13px;color:var(--ink3);padding:8px 0">暂无待确认订单</div>';
+  } catch(e) {
+    console.error('渲染订单失败:', e);
+    document.getElementById('list-active').innerHTML = '<div class="empty"><div class="empty-txt">加载失败，请检查后端连接</div></div>';
+  }
+}
+
+// ========== 订单详情 ==========
+const stepsCfg = [
+  { key: 'pending', label: '下单' },
+  { key: 'enroute', label: '服务中' },
+  { key: 'done', label: '已完成' },
+];
+
+async function showDetail(orderId) {
+  try {
+    await loadOrders();
+    const o = cachedOrders.find(x => x.id === orderId);
+    if (!o) {
+      toast('订单不存在');
+      return;
+    }
+    
+    const workerName = o.worker_name;
+    
+    const stepIdx = stepsCfg.findIndex(s => s.key === o.status);
+    
+    const trackHtml = '<div class="track-steps">' + stepsCfg.map((s, i) =>
+      '<div class="step">' +
+        '<div class="step-line ' + (i < stepIdx ? 'done' : '') + '"></div>' +
+        '<div class="step-dot ' + (i < stepIdx ? 'done' : i === stepIdx ? 'active' : '') + '"></div>' +
+        '<div class="step-label ' + (i < stepIdx ? 'done' : i === stepIdx ? 'active' : '') + '">' + s.label + '</div>' +
+      '</div>').join('') + '</div>';
+
+    const cancelHtml = o.status === 'pending'
+      ? '<button class="cta outline" style="margin-top:10px" onclick="cancelOrder(' + jsAttr(o.id) + ')">取消订单</button>'
+      : '';
+
+    document.getElementById('sheet-body').innerHTML =
+      '<div style="margin-top:12px"><div class="sheet-title">' + esc(o.type_name || o.type) + '</div>' +
+      '<div style="font-size:12px;color:var(--ink3);margin-top:2px">' + esc(o.id) + '</div></div>' +
+      trackHtml +
+      '<div style="margin-top:4px">' +
+      '<div class="info-row"><span class="info-key">服务地址</span><span class="info-val">' + esc(o.addr) + '</span></div>' +
+      '<div class="info-row"><span class="info-key">预约时间</span><span class="info-val">' + esc(o.date_str || o.date) + ' ' + esc(o.time_slot || o.time) + '</span></div>' +
+      '<div class="info-row"><span class="info-key">联系电话</span><span class="info-val">' + esc(o.phone || '—') + '</span></div>' +
+      '<div class="info-row"><span class="info-key">服务费用</span><span class="info-val" style="font-weight:700">¥' + esc(o.price) + '</span></div>' +
+      (workerName ? '<div class="info-row"><span class="info-key">服务人员</span><span class="info-val">' + esc(workerName) + ' ★' + esc(o.worker_rating) + '</span></div>' : '') +
+      (o.note ? '<div class="info-row"><span class="info-key">备注</span><span class="info-val">' + esc(o.note) + '</span></div>' : '') +
+      (o.ai_reason ? '<div class="info-row"><span class="info-key">安排说明</span><span class="info-val">' + esc(o.ai_reason) + '</span></div>' : '') +
+      reviewBlock(o) +
+      '</div>' + cancelHtml;
+
+    document.getElementById('overlay').classList.add('show');
+  } catch(e) { 
+    toast('加载失败：' + e.message); 
+    console.error(e);
+  }
+}
+
+function reviewBlock(o) {
+  if (o.status !== 'done') return '';
+  if (o.rating) {
+    return '<div class="info-row"><span class="info-key">我的评价</span><span class="info-val">' + esc('★'.repeat(Number(o.rating) || 0)) + '</span></div>'
+      + (o.review ? '<div class="info-row"><span class="info-key">评价内容</span><span class="info-val">' + esc(o.review) + '</span></div>' : '');
+  }
+  return '<div style="margin-top:12px"><div class="info-key">为本次服务打分</div>'
+    + '<textarea id="review-text" class="form-ctrl" style="margin-top:8px" placeholder="选填，最多 200 字"></textarea>'
+    + '<div>' + [1, 2, 3, 4, 5].map((star) =>
+      '<button class="cta outline" style="margin:8px 6px 0 0" onclick="submitReview(' + jsAttr(o.id) + ',' + star + ')">' + star + ' 星</button>'
+    ).join('') + '</div></div>';
+}
+
+async function submitReview(orderId, rating) {
+  const text = document.getElementById('review-text');
+  const saved = readOrderTokens().find(item => item.id === orderId);
+  try {
+    await api('/orders/' + orderId + '/review', {
+      method: 'PUT',
+      body: JSON.stringify({
+        rating,
+        review: text ? text.value : '',
+        viewToken: saved && saved.viewToken
+      })
+    });
+    toast('感谢评价');
+    closeSheet();
+    await loadOrders();
+    renderMyOrders();
+  } catch (e) {
+    toast(e.message || '评价失败');
+  }
+}
+
+async function cancelOrder(orderId) {
+  if (!confirm('确认取消此订单？')) return;
+  try {
+    const saved = readOrderTokens().find(item => item.id === orderId);
+    await api('/orders/' + orderId, { 
+      method: 'DELETE', 
+      body: JSON.stringify({ reason: '用户主动取消', viewToken: saved && saved.viewToken }) 
+    });
+    toast('订单已取消');
+    closeSheet();
+    await refreshBadge();
+    renderMyOrders();
+  } catch(e) { 
+    toast('取消失败：' + e.message); 
+  }
+}
+
+function closeSheet(e) {
+  if (e && e.target !== document.getElementById('overlay')) return;
+  document.getElementById('overlay').classList.remove('show');
+}
+</script>
+
+<script>
+/* ===== jiajia 签名启动屏（高效流畅重构版） ===== */
+(function(){
+  const PATH_LOGO = "M146.014 136.867L182.514 120.367L219.014 100.367L253.514 76.8666L288.514 49.3666L315.514 25.8666L343.014 0.366638L325.014 49.3666L315.514 76.8666L304.514 100.367L295.014 120.367L284.014 145.367L272.514 172.367L261.014 199.367L248.514 223.367L236.014 247.367L221.514 274.867L204.514 300.867L190.514 325.367L174.014 349.367L158.014 369.867L138.514 392.367L116.514 413.367L99.5135 425.867L81.5135 437.367L63.5135 444.367L43.5135 449.867L25.5135 449.867L10.5135 439.867L0.51355 422.867L3.01355 397.367L10.5135 375.367L25.5135 352.867L40.0135 332.867L53.0135 317.867L63.5135 305.367L78.5135 291.867L95.0135 277.867L116.514 263.367L133.014 247.367L155.014 231.867L174.014 220.367L193.014 207.367L214.514 192.367L236.014 178.367L253.514 166.867L272.514 156.867L295.014 141.867L315.514 131.867L335.014 120.367L356.514 106.867L372.514 96.8666L389.014 87.3666L406.014 76.8666L421.514 67.8666L439.014 57.3666L455.014 49.3666L473.514 39.3666L461.014 57.3666L451.014 71.3666L444.014 83.8666L436.014 96.8666L429.514 109.867L432.014 122.867L439.014 131.867L453.014 134.367L473.514 126.367L489.014 120.367L507.014 109.867L525.014 100.367L540.514 90.3666L557.514 80.8666L576.514 67.8666L593.514 54.8666L610.514 39.3666L630.014 29.8666L651.514 21.3666L663.014 21.3666L642.014 29.8666L621.014 39.3666L607.014 49.3666L593.514 60.8666L576.514 76.8666L567.014 90.3666L560.514 106.867L570.014 116.367C575.014 114.2 585.414 109.867 587.014 109.867C588.614 109.867 599.014 103.533 604.014 100.367L617.514 90.3666L632.514 78.8666L645.014 71.3666L655.514 60.8666L665.514 52.8666L650 65L634 85L630 108L638 128L660 136L685 130L705 118L722 104L738 90";
+  const PATH_PROGRESS_BAR = "M25.5135 141.867L802.514 136.867";
+
+  function sampleSubpath(d, spacing = 3){
+    const ns = "http://www.w3.org/2000/svg";
+    const tmp = document.createElementNS(ns, "path");
+    tmp.setAttribute("d", d);
+    document.getElementById("ls-sigSvg").appendChild(tmp);
+    const len = tmp.getTotalLength();
+    const pts = [];
+    const steps = Math.max(2, Math.round(len / spacing));
+    for(let i=0;i<=steps;i++){
+      const p = tmp.getPointAtLength((i/steps)*len);
+      pts.push([p.x, p.y]);
+    }
+    tmp.remove();
+    return pts;
+  }
+
+  function smoothPath(points){
+    if(points.length < 3) return "M" + points.map(p=>p.join(",")).join("L");
+    let d = `M${points[0][0].toFixed(2)},${points[0][1].toFixed(2)} `;
+    const n = points.length;
+    for(let i=0;i<n-1;i++){
+      const p0 = points[i-1] || points[i];
+      const p1 = points[i];
+      const p2 = points[i+1];
+      const p3 = points[i+2] || p2;
+      const c1x = p1[0] + (p2[0]-p0[0])/6, c1y = p1[1] + (p2[1]-p0[1])/6;
+      const c2x = p2[0] - (p3[0]-p1[0])/6, c2y = p2[1] - (p3[1]-p1[1])/6;
+      d += `C${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)} `;
+    }
+    return d.trim();
+  }
+
+  let logoGlowEl, logoMainEl, logoLen;
+  let progressGlowEl, progressMainEl, progressBarLength = 0;
+  let animId = null;
+  let stamped = false;
+
+  function initStructure(){
+    const svg = document.getElementById("ls-sigSvg");
+    const glowGroup = document.getElementById("ls-strokeGroupGlow");
+    const mainGroup = document.getElementById("ls-strokeGroupMain");
+    glowGroup.innerHTML = "";
+    mainGroup.innerHTML = "";
+    stamped = false;
+    document.getElementById("ls-iDot").classList.remove("active");
+
+    const ptsLogo = sampleSubpath(PATH_LOGO, 2.5);
+    const smoothLogoD = smoothPath(ptsLogo);
+
+    logoGlowEl = document.createElementNS(svg.namespaceURI, "path");
+    logoGlowEl.setAttribute("d", smoothLogoD);
+    logoGlowEl.setAttribute("class", "ls-signature-path ls-stroke-glow");
+    glowGroup.appendChild(logoGlowEl);
+
+    logoMainEl = document.createElementNS(svg.namespaceURI, "path");
+    logoMainEl.setAttribute("d", smoothLogoD);
+    logoMainEl.setAttribute("class", "ls-signature-path ls-stroke-main");
+    mainGroup.appendChild(logoMainEl);
+
+    logoLen = logoMainEl.getTotalLength();
+    [logoGlowEl, logoMainEl].forEach(p=>{
+      p.style.strokeDasharray = logoLen;
+      p.style.strokeDashoffset = logoLen;
+    });
+
+    const ptsBar = sampleSubpath(PATH_PROGRESS_BAR, 2.5);
+    const smoothBarD = smoothPath(ptsBar);
+
+    progressGlowEl = document.createElementNS(svg.namespaceURI, "path");
+    progressGlowEl.setAttribute("d", smoothBarD);
+    progressGlowEl.setAttribute("class", "ls-signature-path ls-progress-line-glow");
+    glowGroup.appendChild(progressGlowEl);
+
+    progressMainEl = document.createElementNS(svg.namespaceURI, "path");
+    progressMainEl.setAttribute("d", smoothBarD);
+    progressMainEl.setAttribute("class", "ls-signature-path ls-progress-line-main");
+    mainGroup.appendChild(progressMainEl);
+
+    progressBarLength = progressMainEl.getTotalLength();
+    [progressGlowEl, progressMainEl].forEach(p=>{
+      p.style.strokeDasharray = progressBarLength;
+      p.style.strokeDashoffset = progressBarLength;
+    });
+  }
+
+  function updateProgressBar(percent){
+    percent = Math.max(0, Math.min(100, percent));
+    const t = percent / 100;
+
+    const barOffset = progressBarLength - progressBarLength * t;
+    progressGlowEl.style.strokeDashoffset = barOffset;
+    progressMainEl.style.strokeDashoffset = barOffset;
+
+    const logoOffset = logoLen - logoLen * t;
+    logoGlowEl.style.strokeDashoffset = logoOffset;
+    logoMainEl.style.strokeDashoffset = logoOffset;
+
+    if(percent >= 100 && !stamped){
+      stamped = true;
+      triggerIDotStamp();
+    }
+  }
+
+  function triggerIDotStamp(){
+    const iDot = document.getElementById("ls-iDot");
+    setTimeout(()=>{
+      // 1. 主题写完后间隔 0.2 秒：亮起 i 上的点
+      iDot.classList.add("active");
+      
+      // 2. 整体动画结束再停留 0.5 秒：调用 revealApp 淡出启动屏并进入主界面
+      setTimeout(revealApp, 500);
+    }, 10); // 间隔修改为 200 毫秒（0.2 秒）
+  }
+
+  // 经典缓动曲线：前快后慢
+  function easeOutCubic(x) {
+    return 1 - Math.pow(1 - x, 3);
+  }
+
+  function simulateLoading(){
+    if(animId) cancelAnimationFrame(animId);
+    
+    // 整体绘制速度为原来的 0.8 倍 (3440ms)
+    const duration = 3440; 
+    let startTime = null;
+
+    function frame(now) {
+      if (!startTime) startTime = now;
+      const elapsed = now - startTime;
+      const progressRatio = Math.min(elapsed / duration, 1);
+
+      // 利用缓动函数计算当前进度百分比
+      const smoothProgress = easeOutCubic(progressRatio) * 100;
+      updateProgressBar(smoothProgress);
+
+      if (progressRatio < 1) {
+        animId = requestAnimationFrame(frame);
+      }
+    }
+
+    animId = requestAnimationFrame(frame);
+  }
+
+  function revealApp(){
+    const screen = document.getElementById("loading-screen");
+    screen.classList.add("hide");
+    setTimeout(()=>{ screen.remove(); }, 650);
+  }
+
+  window.addEventListener("load", function(){
+    initStructure();
+    simulateLoading();
+    if(typeof init === "function") init();
+  });
+})();
+</script>
+</body>
+</html>

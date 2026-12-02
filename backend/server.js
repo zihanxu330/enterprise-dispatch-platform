@@ -1,57 +1,74 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 
-const ordersRouter = require('./routes/orders');
-const stationsRouter = require('./routes/stations');
-const configRouter = require('./routes/config');
-const errorHandler = require('./middlewares/errorHandler');
-
 const app = express();
 const PORT = process.env.PORT || 3000;
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000')
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean);
 
-// ─── 启动时校验必需环境变量 ─────────────────────────────────────
-const required = ['DEEPSEEK_API_KEY'];
-for (const k of required) {
-  if (!process.env[k]) {
-    console.warn(`⚠️ 缺少环境变量 ${k}（AI 派单将不可用，手动派单不受影响）`);
-  }
-}
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(null, false);
+  },
+  credentials: true,
+}));
+app.use(express.json({ limit: '32kb' }));
+app.use(express.urlencoded({ extended: true, limit: '32kb' }));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  next();
+});
 
-// ─── 中间件 ──────────────────────────────────────────────────────
-app.use(cors());
-app.use(express.json());
-
-// 开发环境下直接托管前端静态文件（生产环境可换 nginx）
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// ─── API 路由 ────────────────────────────────────────────────────
-app.use('/api/orders', ordersRouter);
-app.use('/api/stations', stationsRouter);
+const stationRouter = require('./routes/stations');
+const orderRouter = require('./routes/orders');
+const configRouter = require('./routes/config');
+const workerRouter = require('./routes/workers');
+const sessionRouter = require('./routes/session');
+
+app.use('/api/stations', stationRouter);
+app.use('/api/orders', orderRouter);
 app.use('/api/config', configRouter);
+app.use('/api/workers', workerRouter);
+app.use('/api', sessionRouter);
 
-// ─── API 404：JSON 而非 HTML ─────────────────────────────────────
-app.use('/api', (req, res) => {
-  res.status(404).json({ error: '接口不存在' });
+app.get('/api/ping', (req, res) => {
+  res.json({ status: 'ok', message: 'Server is running' });
 });
 
-// ─── 兜底：未匹配路由返回前端 index.html（SPA 支持） ────────────
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/index.html'));
-});
+const { ensureDispatchSchema } = require('./schema');
+const db = require('./db');
 
-// ─── 统一错误处理（最后注册） ───────────────────────────────────
-app.use(errorHandler);
+function start() {
+  return ensureDispatchSchema(db).then(() => {
+  app.listen(PORT, async () => {
+    console.log(`家政速派后端已启动：http://localhost:${PORT}`);
+    try {
+      await db.query('SELECT 1');
+      console.log('MySQL 数据库连接正常');
+    } catch (err) {
+      console.error('MySQL 数据库连接失败：', err.message);
+    }
+    const retry = () => orderRouter.retryPending().catch((err) => {
+      console.error('待派单重试失败：', err.message);
+    });
+    setTimeout(retry, 15000);
+    setInterval(retry, 2 * 60 * 1000);
+  });
+  }).catch((err) => {
+    console.error('调度字段初始化失败：', err.message);
+    process.exit(1);
+  });
+}
 
-// ─── 启动 ────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`\n✅ 家政速派后端已启动：http://localhost:${PORT}`);
-  console.log(`   API 文档：docs/api.md`);
-  console.log(`   GET    /api/orders              查询所有订单`);
-  console.log(`   POST   /api/orders              创建新订单`);
-  console.log(`   PUT    /api/orders/:id/dispatch 派单`);
-  console.log(`   PUT    /api/orders/:id/complete 完结订单`);
-  console.log(`   GET    /api/stations            查询所有站点`);
-  console.log(`   GET    /api/stations/nearest    查询最近站点`);
-  console.log(`   GET    /api/config              获取价格/类型配置\n`);
-});
+if (require.main === module) start();
+
+module.exports = { app, start };

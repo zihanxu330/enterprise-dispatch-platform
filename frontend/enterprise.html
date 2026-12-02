@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>速派家政 · 企业管理</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d0d0d;--ink2:#444;--ink3:#888;--ink4:#bbb;
+  --bg:#f0f0ee;--surface:#fff;--border:#e4e4e0;
+  --accent:#1a56db;--accent-soft:#eff4ff;
+  --green:#0f7a4e;--green-soft:#ecfdf5;
+  --amber:#b45309;--amber-soft:#fffbeb;
+  --red:#c0392b;--red-soft:#fff5f5;
+  --sidebar:#18181b;--sidebar-txt:#a1a1aa;--sidebar-active:#fff;
+  --r:12;--r-sm:8;--r-xs:6;
+  --sh:0 1px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04);
+}
+html,body{height:100%;background:#f0f0ee;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{display:flex;height:100vh;max-width:1200px;margin:0 auto}
+/* Sidebar */
+.sidebar{width:200px;background:var(--sidebar);display:flex;flex-direction:column;flex-shrink:0;padding:0}
+.sidebar-logo{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,.07)}
+.logo-txt{font-size:15px;font-weight:700;color:#fff;letter-spacing:.01em}
+.logo-sub{font-size:10px;color:var(--sidebar-txt);margin-top:3px;letter-spacing:.04em}
+.sidebar-nav{flex:1;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--sidebar-txt);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,.06);color:#e4e4e7}
+.nav-item.active{background:rgba(255,255,.1);color:var(--sidebar-active)}
+.nav-item svg{flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10;min-width:18px;text-align:center;display:none}
+.nav-badge.show{display:block}
+.sidebar-footer{padding:14px;border-top:1px solid rgba(255,255,.07)}
+.sidebar-user{font-size:12px;color:var(--sidebar-txt)}
+/* Main */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.topbar{padding:16px 24px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.page-title{font-size:17px;font-weight:700;color:var(--ink)}
+.page-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.topbar-actions{display:flex;gap:8px}
+.btn{padding:7px 14px;font-size:12px;font-weight:600;border-radius:var(--r-xs);cursor:pointer;border:none;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-outline{background:none;color:var(--ink);border:1px solid var(--border)}
+.btn-danger{background:var(--red-soft);color:var(--red);border:1px solid #fecdd3}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+/* Panel visibility */
+.panel{display:none}
+.panel.active{display:block}
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border-radius:var(--r);padding:16px;border:1px solid var(--border)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stat-label{font-size:11px;color:var(--ink3);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.stat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.stat-n{font-size:28px;font-weight:700;color:var(--ink);line-height:1}
+.stat-change{font-size:11px;color:var(--green);margin-top:4px}
+/* Section header */
+.sec-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-hd{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase}
+/* Table */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--ink3);letter-spacing:.04em;text-transform:uppercase;padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg)}
+td{font-size:13px;color:var(--ink);padding:11px 16px;border-bottom:1px solid var(--border)}
+tr:last-child td{border:none}
+tr:hover td{background:#fafaf9}
+/* Dispatch cards */
+.dispatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.d-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.d-card-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.d-order-id{font-size:10px;color:var(--ink3);margin-top:2px}
+.d-order-type{font-size:14px;font-weight:600}
+.d-order-addr{font-size:12px;color:var(--ink3);margin-bottom:12px}
+.worker-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
+.w-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.w-name{font-size:13px;font-weight:500}
+.w-meta{font-size:11px;color:var(--ink3);margin-top:1px}
+.assign-btn{margin-left:auto;padding:5px 12px;background:var(--green-soft);color:var(--green);border:1px solid #a7f3d0;border-radius:var(--r-xs);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.assign-btn:hover{background:#d1fae5}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-pending{background:var(--amber-soft);color:var(--amber)}
+.b-enroute{background:var(--green-soft);color:var(--green)}
+.b-done{background:#f0f0ee;color:var(--ink3)}
+.b-cancelled{background:var(--red-soft);color:var(--red)}
+.b-active{background:var(--green-soft);color:var(--green)}
+.b-stop{background:var(--amber-soft);color:var(--amber)}
+.empty{text-align:center;padding:40px 20px;color:var(--ink3)}
+.empty-icon{font-size:32px;margin-bottom:8px;opacity:.4}
+.empty-txt{font-size:13px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--r-sm);font-size:13px;font-weight:500;z-index:200;opacity:0;transition:all .25s;pointer-events:none}
+.toast.show{opacity:1}
+/* Sheet overlay */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.overlay.show{display:flex}
+.sheet{background:var(--surface);border-radius:16px;width:440px;max-height:85vh;overflow-y:auto;padding:0 0 24px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.sheet::-webkit-scrollbar{display:none}
+.sheet-top{padding:16px 20px 0;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:1;border-bottom:1px solid var(--border);margin-bottom:12px}
+.sheet-title-sm{font-size:16px;font-weight:700}
+.sheet-close{width:28px;height:28px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+.sheet-body{padding:0 20px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border:none}
+.info-key{font-size:13px;color:var(--ink3)}
+.info-val{font-size:13px;color:var(--ink);font-weight:500;text-align:right;max-width:60%}
+.action-row{display:flex;gap:8px;margin-top:16px}
+/* 表单样式 */
+.form-item{margin-bottom:14px}
+.form-label{display:block;font-size:12px;color:var(--ink2);margin-bottom:6px;font-weight:500}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-xs);font-size:13px;outline:none}
+.form-input:focus{border-color:var(--accent)}
+.form-select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-xs);font-size:13px;background:#fff}
+@media(max-width:900px){
+  .sidebar{width:56px}
+  .logo-txt,.logo-sub,.nav-item span,.sidebar-user{display:none}
+  .nav-item{justify-content:center;padding:12px}
+  .sidebar-logo{padding:16px 8px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .dispatch-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="loginPage" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f0ee">
+  <form onsubmit="event.preventDefault();enterpriseLogin()" style="background:#fff;padding:28px;border-radius:12px;width:320px;border:1px solid #e4e4e0">
+    <div style="font-size:18px;font-weight:700;margin-bottom:6px">企业管理登录</div>
+    <div style="font-size:12px;color:#888;margin-bottom:16px">使用企业账号进入调度台</div>
+    <input class="form-input" id="entId" placeholder="账号" style="width:100%;margin-bottom:10px;padding:10px;border:1px solid #e4e4e0;border-radius:8px">
+    <input class="form-input" id="entPwd" type="password" placeholder="密码" style="width:100%;margin-bottom:14px;padding:10px;border:1px solid #e4e4e0;border-radius:8px">
+    <button type="submit" style="width:100%;padding:10px;background:#18181b;color:#fff;border:none;border-radius:8px;cursor:pointer">登录</button>
+  </form>
+</div>
+<div class="app" id="app" style="display:none">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-txt">速派家政</div>
+      <div class="logo-sub">ENTERPRISE · 银川</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="switchTab('dashboard')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>总览</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('dispatch')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>派单管理</span>
+        <span class="nav-badge" id="nb-pending">0</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('orders')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span>全部订单</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('stations')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>站点与人员</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="ent-name">管理员</div>
+      <button class="nav-item" onclick="enterpriseLogout()">退出</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="page-title">运营总览</div>
+        <div class="page-sub" id="page-sub">今日实时数据</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline" onclick="refresh()">刷新</button>
+      </div>
+    </div>
+    <div class="content">
+      <!-- 总览面板 -->
+      <div id="panel-dashboard" class="panel active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">待派单</div>
+              <div class="stat-icon" style="background:var(--amber-soft)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+            </div>
+            <div class="stat-n" id="st-pending">—</div>
+            <div class="stat-change">待处理</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">服务中</div>
+              <div class="stat-icon" style="background:var(--green-soft)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+            </div>
+            <div class="stat-n" id="st-active">—</div>
+            <div class="stat-change">实时进行</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">已完成</div>
+              <div class="stat-icon" style="background:#f0fdf4">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            <div class="stat-n" id="st-done">—</div>
+            <div class="stat-change">累计完成</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">今日营收</div>
+              <div class="stat-icon" style="background:var(--accent-soft)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="stat-n" id="st-revenue">—</div>
+            <div class="stat-change">元</div>
+          </div>
+        </div>
+        <div class="sec-row">
+          <div class="sec-hd">近期订单</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>订单号</th><th>服务类型</th><th>地址</th><th>预约时间</th><th>金额</th><th>状态</th></tr></thead>
+            <tbody id="dash-orders"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 派单面板 -->
+      <div id="panel-dispatch" class="panel">
+        <div class="sec-row" style="margin-bottom:16px">
+          <div class="sec-hd">待处理订单</div>
+        <button class="btn btn-outline" onclick="showReplay()">对比旧规则</button>
+          <span id="dispatch-count" style="font-size:12px;color:var(--ink3)"></span>
+        </div>
+        <div class="dispatch-grid" id="dispatch-pending"></div>
+        <div class="sec-row" style="margin-top:4px;margin-bottom:12px">
+          <div class="sec-hd">进行中</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>订单号</th><th>服务类型</th><th>服务人员</th><th>地址</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody id="dispatch-active"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 全部订单面板 -->
+      <div id="panel-orders" class="panel">
+        <div class="sec-row" style="margin-bottom:16px">
+          <div class="sec-hd">全部订单</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-outline" style="font-size:11px" onclick="filterOrders('all')">全部</button>
+            <button class="btn btn-outline" style="font-size:11px" onclick="filterOrders('pending')">待派单</button>
+            <button class="btn btn-outline" style="font-size:11px" onclick="filterOrders('enroute')">服务中</button>
+            <button class="btn btn-outline" style="font-size:11px" onclick="filterOrders('done')">已完成</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>订单号</th><th>类型</th><th>客户电话</th><th>地址</th><th>预约</th><th>金额</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="all-orders"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 站点+人员合并面板 -->
+      <div id="panel-stations" class="panel">
+        <div class="sec-row">
+          <div class="sec-hd">站点列表</div>
+          <button class="btn btn-primary" onclick="openStationSheet()">+ 新增站点</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>站点ID</th>
+                <th>站点名称</th>
+                <th>站点地址</th>
+                <th>负责人</th>
+                <th>下辖阿姨数量</th>
+                <th>站点状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="stations-list"></tbody>
+          </table>
+        </div>
+
+        <div class="sec-row" style="margin-top:24px">
+          <div class="sec-hd" id="workerSecTitle">选择站点查看下辖保洁阿姨</div>
+          <button class="btn btn-primary" onclick="openWorkerSheet()">+ 新增保洁阿姨</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>工号</th>
+                <th>姓名</th>
+                <th>所属站点</th>
+                <th>联系电话</th>
+                <th>服务评分</th>
+                <th>接单状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="workers-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="overlay" id="overlay" onclick="closeSheet(event)">
+  <div class="sheet">
+    <div class="sheet-top">
+      <div class="sheet-title-sm" id="sheet-title">表单</div>
+      <button class="sheet-close" onclick="closeSheet()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API_BASE = '/api';
+let _allOrders = [], _stations = [], _filterStatus = 'all';
+let currentEditStation = null;
+let currentEditWorker = null;
+let selectedStationId = null;
+
+// ========== ✅ 修复 1: API 函数兼容多种返回格式 ==========
+async function api(path, opts = {}) {
+  const res = await fetch(API_BASE + path, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    ...opts
+  });
+  if (!res.ok) { 
+    const e = await res.json().catch(() => ({})); 
+    throw new Error(e.error || e.msg || 'HTTP ' + res.status); 
+  }
+  const result = await res.json();
+  // 兼容 { code: 200, data: ... } 和 { data: ... }
+  if (result.code !== undefined) {
+    if (result.code !== 200) throw new Error(result.msg || '请求失败');
+    return result.data;
+  }
+  return result.data || result;
+}
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+function jsAttr(value) {
+  return esc(JSON.stringify(String(value == null ? '' : value)));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; 
+  el.classList.add('show');
+  clearTimeout(el._t); 
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ========== 页面切换 ==========
+const pageTitles = {
+  dashboard: ['运营总览','今日实时数据'],
+  dispatch: ['派单管理','处理待分配订单'],
+  orders: ['全部订单','查看和管理所有记录'],
+  stations: ['站点与人员','管理站点及下辖保洁阿姨']
+};
+const TABS = ['dashboard','dispatch','orders','stations'];
+
+function switchTab(t) {
+  TABS.forEach((n, idx) => {
+    document.querySelector(`.nav-item:nth-child(${idx+1})`).classList.toggle('active', n === t);
+    document.getElementById(`panel-${n}`).classList.toggle('active', n === t);
+  });
+  const [title, sub] = pageTitles[t] || ['',''];
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-sub').textContent = sub;
+  
+  if (t === 'dashboard') renderDashboard();
+  if (t === 'dispatch') renderDispatch();
+  if (t === 'orders') renderAllOrders();
+  if (t === 'stations') {
+    selectedStationId = null;
+    renderStations();
+    renderWorkers();
+  }
+}
+
+// ========== 数据加载 ==========
+async function loadData() {
+  try {
+    _allOrders = await api('/orders');
+    _stations = await api('/stations');
+    _stations = _stations.map(s => ({
+      ...s,
+      workers: s.workers || []
+    }));
+  } catch (e) {
+    console.error('加载数据失败:', e);
+    throw e;
+  }
+}
+
+async function refresh() {
+  try {
+    await loadData();
+    const cur = document.querySelector('.panel.active');
+    if (cur) {
+      const id = cur.id.replace('panel-', '');
+      switch(id) {
+        case 'dashboard': renderDashboard(); break;
+        case 'dispatch': renderDispatch(); break;
+        case 'orders': renderAllOrders(); break;
+        case 'stations': renderStations(); renderWorkers(); break;
+      }
+    }
+    updateBadge();
+  } catch(e) { 
+    toast('刷新失败：' + e.message); 
+  }
+}
+
+function updateBadge() {
+  const n = _allOrders.filter(o => o.status === 'pending').length;
+  const el = document.getElementById('nb-pending');
+  el.textContent = n; 
+  el.classList.toggle('show', n > 0);
+}
+
+// ========== 状态标签 ==========
+const SC = {
+  pending: { label: '待派单', cls: 'b-pending' },
+  enroute: { label: '服务中', cls: 'b-enroute' },
+  done:    { label: '已完成', cls: 'b-done' },
+  cancelled: { label: '已取消', cls: 'b-cancelled' },
+};
+function badge(s) {
+  const c = SC[s] || { label: s, cls: 'b-done' };
+  return '<span class="badge ' + c.cls + '">' + c.label + '</span>';
+}
+
+function stationBadge(status) {
+  if (status === 'active') {
+    return '<span class="badge b-active">正常</span>';
+  }
+  return '<span class="badge b-stop">停用</span>';
+}
+
+// ========== 总览面板 ==========
+function renderDashboard() {
+  const orders = _allOrders;
+  document.getElementById('st-pending').textContent = orders.filter(o => o.status === 'pending').length;
+  document.getElementById('st-active').textContent = orders.filter(o => o.status === 'enroute').length;
+  document.getElementById('st-done').textContent = orders.filter(o => o.status === 'done').length;
+  const rev = orders.filter(o => o.status === 'done').reduce((s, o) => s + (o.price || 0), 0);
+  document.getElementById('st-revenue').textContent = rev > 0 ? '¥' + rev : '—';
+  
+  const recent = orders.slice(0, 10);
+  document.getElementById('dash-orders').innerHTML = recent.length
+    ? recent.map(o => `<tr onclick="showDetail(${jsAttr(o.id)})" style="cursor:pointer">
+        <td style="font-family:monospace;font-size:11px">${esc(o.id)}</td>
+        <td>${esc(o.type_name || o.type)}</td>
+        <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.addr)}</td>
+        <td>${esc(o.date_str || o.date)}</td>
+        <td style="font-weight:600">¥${esc(o.price)}</td>
+        <td>${badge(o.status)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty"><div class="empty-txt">暂无订单</div></td></tr>';
+}
+
+// ========== 派单面板 ==========
+async function renderDispatch() {
+  const pending = _allOrders.filter(o => o.status === 'pending');
+  const active  = _allOrders.filter(o => o.status === 'enroute');
+  document.getElementById('dispatch-count').textContent = pending.length + ' 条待处理';
+  let recMap = {};
+  try {
+    const recs = await api('/orders/recommendations');
+    (recs || []).forEach(item => { recMap[item.orderId] = item; });
+  } catch (e) {}
+  
+  if (pending.length === 0) {
+    document.getElementById('dispatch-pending').innerHTML = '<div style="grid-column:span 2"><div class="empty"><div class="empty-icon">✅</div><div class="empty-txt">暂无待派单订单</div></div></div>';
+  } else {
+    document.getElementById('dispatch-pending').innerHTML = pending.map(o => {
+      const rec = recMap[o.id];
+      const avail = rec && rec.candidates && rec.candidates.length
+        ? rec.candidates.slice(0, 3)
+        : [];
+      const reason = (rec && rec.reason) || o.ai_reason || '';
+      return `<div class="d-card">
+        <div class="d-card-hd"><div><div class="d-order-type">${esc(o.type_name || o.type)}</div>
+        <div class="d-order-id">${esc(o.id)}</div></div>${badge('pending')}</div>
+        <div class="d-order-addr">📍 ${esc(o.addr)} · ${esc(o.date_str || o.date)}</div>
+        ${reason ? `<div style="font-size:12px;color:var(--ink3);margin-bottom:8px">${esc(reason)}</div>` : ''}
+        ${avail.length === 0 ? '<div style="font-size:12px;color:var(--ink3)">暂无可用人员</div>' :
+          avail.map((w, index) => `
+            <div class="worker-row">
+              <div class="w-avatar">${esc((w.workerName || '?')[0])}</div>
+              <div><div class="w-name">${index === 0 ? '推荐 · ' : ''}${esc(w.workerName)}</div><div class="w-meta">总分 ${esc(w.score)} · ★${esc(w.rating)}</div></div>
+              <button class="assign-btn" onclick="doDispatch(${jsAttr(o.id)},${jsAttr(w.workerId)})">指派</button>
+            </div>`).join('')}
+        </div>`;
+    }).join('');
+  }
+  
+  document.getElementById('dispatch-active').innerHTML = active.length
+    ? active.map(o => {
+        const worker = _stations.flatMap(s => s.workers).find(w => w.id === (o.worker_id || o.worker));
+        return `<tr onclick="showDetail(${jsAttr(o.id)})" style="cursor:pointer">
+          <td style="font-family:monospace;font-size:11px">${esc(o.id)}</td>
+          <td>${esc(o.type_name || o.type)}</td>
+          <td>${worker ? esc(worker.name) + ' ★' + esc(worker.rating) : '—'}</td>
+          <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.addr)}</td>
+          <td>${esc(o.date_str || o.date)} ${esc(o.time_slot || o.time)}</td>
+          <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px" onclick="event.stopPropagation();completeOrder(${jsAttr(o.id)})">完结</button></td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:var(--ink3);font-size:13px;padding:20px">暂无进行中服务</td></tr>';
+}
+
+// ========== 全部订单 ==========
+function filterOrders(status) {
+  _filterStatus = status;
+  renderAllOrders();
+}
+
+function renderAllOrders() {
+  const list = _filterStatus === 'all' ? _allOrders : _allOrders.filter(o => o.status === _filterStatus);
+  document.getElementById('all-orders').innerHTML = list.length
+    ? list.map(o => `<tr onclick="showDetail(${jsAttr(o.id)})" style="cursor:pointer">
+        <td style="font-family:monospace;font-size:11px">${esc(o.id)}</td>
+        <td>${esc(o.type_name || o.type)}</td>
+        <td>${esc(o.phone || '—')}</td>
+        <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.addr)}</td>
+        <td>${esc(o.date_str || o.date)}</td>
+        <td style="font-weight:600">¥${o.price}</td>
+        <td>${badge(o.status)}</td>
+        <td>${o.status === 'pending'
+          ? '<button class="btn btn-outline" style="font-size:11px;padding:4px 10px" onclick="event.stopPropagation();cancelOrder(' + jsAttr(o.id) + ')">取消</button>'
+          : o.status === 'enroute'
+            ? '<button class="btn btn-outline" style="font-size:11px;padding:4px 10px" onclick="event.stopPropagation();completeOrder(' + jsAttr(o.id) + ')">完结</button>'
+            : '—'}
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="8"><div class="empty"><div class="empty-txt">暂无订单记录</div></td></tr>';
+}
+
+// ========== 站点管理 ==========
+function renderStations() {
+  const wrap = document.getElementById('stations-list');
+  if (!_stations.length) {
+    wrap.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-txt">暂无站点，请新增</div></td></tr>';
+    return;
+  }
+  wrap.innerHTML = _stations.map(s => {
+    const workerCount = s.workers?.length || 0;
+    return `<tr ${selectedStationId === s.id ? 'style="background:var(--accent-soft)"' : ''} onclick="selectStation(${jsAttr(s.id)})" style="cursor:pointer">
+      <td style="font-family:monospace">${esc(s.id)}</td>
+      <td>${esc(s.name)}</td>
+      <td>${esc(s.address || '—')}</td>
+      <td>${esc(s.manager || '—')}</td>
+      <td>${workerCount} 人</td>
+      <td>${stationBadge(s.status)}</td>
+      <td>
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 8px" onclick="event.stopPropagation();editStation(${jsAttr(s.id)})">编辑</button>
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 8px" onclick="event.stopPropagation();toggleStation(${jsAttr(s.id)})">${s.status==='active'?'停用':'启用'}</button>
+        <button class="btn btn-danger" style="font-size:11px;padding:4px 8px" onclick="event.stopPropagation();delStation(${jsAttr(s.id)})">删除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function selectStation(sid) {
+  selectedStationId = sid;
+  renderStations();
+  renderWorkers();
+}
+
+// ========== 保洁人员管理 ==========
+function renderWorkers() {
+  const wrap = document.getElementById('workers-list');
+  const titleEl = document.getElementById('workerSecTitle');
+  if (!selectedStationId) {
+    titleEl.textContent = '请点击上方站点查看下辖保洁阿姨';
+    wrap.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-txt">未选择站点</div></td></tr>';
+    return;
+  }
+  const station = _stations.find(s => s.id === selectedStationId);
+  if (!station) {
+    titleEl.textContent = '站点不存在，请重新选择';
+    wrap.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-txt">站点不存在</div></td></tr>';
+    return;
+  }
+  titleEl.textContent = `【${station.name}】下辖保洁阿姨`;
+  const workers = station.workers || [];
+  if (!workers.length) {
+    wrap.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-txt">该站点暂无保洁阿姨，点击新增</div></td></tr>';
+    return;
+  }
+  wrap.innerHTML = workers.map(w => {
+    const statusText = w.status === 'available'
+      ? '<span class="badge b-enroute">接单中</span>'
+      : '<span class="badge b-pending">休息中</span>';
+    return `<tr>
+      <td style="font-family:monospace">${esc(w.id)}</td>
+      <td>${esc(w.name)}</td>
+      <td>${esc(station.name)}</td>
+      <td>${esc(w.phone || '—')}</td>
+      <td>★${esc(w.rating)}</td>
+      <td>${statusText}</td>
+      <td>
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 8px" onclick="editWorker(${jsAttr(w.id)},${jsAttr(station.id)})">编辑</button>
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 8px" onclick="toggleWorkerStatus(${jsAttr(w.id)},${jsAttr(station.id)})">切换状态</button>
+        <button class="btn btn-danger" style="font-size:11px;padding:4px 8px" onclick="delWorker(${jsAttr(w.id)},${jsAttr(station.id)})">删除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ========== 站点 CRUD ==========
+function openStationSheet() {
+  currentEditStation = null;
+  document.getElementById('sheet-title').textContent = '新增站点';
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="form-item">
+      <label class="form-label">站点名称</label>
+      <input class="form-input" id="st-name" placeholder="如：银川西夏区站">
+    </div>
+    <div class="form-item">
+      <label class="form-label">站点地址</label>
+      <input class="form-input" id="st-address" placeholder="站点详细地址">
+    </div>
+    <div class="form-item">
+      <label class="form-label">负责人</label>
+      <input class="form-input" id="st-manager" placeholder="站点负责人姓名">
+    </div>
+    <div class="form-item">
+      <label class="form-label">登录密码</label>
+      <input class="form-input" id="st-password" type="password" placeholder="至少 6 位">
+    </div>
+    <div class="form-item">
+      <label class="form-label">站点状态</label>
+      <select class="form-select" id="st-status">
+        <option value="active">正常运营</option>
+        <option value="stop">临时停用</option>
+      </select>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="saveStation()">保存</button>
+      <button class="btn btn-outline" onclick="closeSheet()">取消</button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+async function editStation(id) {
+  const st = _stations.find(x=>x.id===id);
+  if(!st) return;
+  currentEditStation = st;
+  document.getElementById('sheet-title').textContent = '编辑站点';
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="form-item">
+      <label class="form-label">站点名称</label>
+      <input class="form-input" id="st-name" value="${esc(st.name)}">
+    </div>
+    <div class="form-item">
+      <label class="form-label">站点地址</label>
+      <input class="form-input" id="st-address" value="${esc(st.address||'')}">
+    </div>
+    <div class="form-item">
+      <label class="form-label">负责人</label>
+      <input class="form-input" id="st-manager" value="${esc(st.manager||'')}">
+    </div>
+    <div class="form-item">
+      <label class="form-label">站点状态</label>
+      <select class="form-select" id="st-status">
+        <option value="active" ${st.status==='active'?'selected':''}>正常运营</option>
+        <option value="stop" ${st.status==='stop'?'selected':''}>临时停用</option>
+      </select>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="saveStation()">保存修改</button>
+      <button class="btn btn-outline" onclick="closeSheet()">取消</button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+async function saveStation() {
+  const name = document.getElementById('st-name').value.trim();
+  const address = document.getElementById('st-address').value.trim();
+  const manager = document.getElementById('st-manager').value.trim();
+  const status = document.getElementById('st-status').value;
+  const password = currentEditStation ? '' : document.getElementById('st-password').value;
+  if(!name) return toast('站点名称不能为空');
+  if(!currentEditStation && password.length < 6) return toast('密码至少 6 位');
+  try {
+    if(currentEditStation) {
+      await api(`/stations/${currentEditStation.id}`, {
+        method:'PUT',
+        body:JSON.stringify({name,address,manager,status})
+      });
+      toast('站点修改成功');
+    } else {
+      await api('/stations', {
+        method:'POST',
+        body:JSON.stringify({name,address,manager,status,password})
+      });
+      toast('新增站点成功');
+    }
+    closeSheet();
+    await refresh();
+  } catch(e) { toast('操作失败：'+e.message); }
+}
+
+// ========== ✅ 修复 2: toggleStation 使用 /status 子路由 ==========
+async function toggleStation(id) {
+  const st = _stations.find(x => x.id === id);
+  if (!st) return toast('未找到对应站点数据');
+  const newStatus = st.status === 'active' ? 'stop' : 'active';
+  try {
+    // 使用 /status 子路由（后端已实现）
+    await api(`/stations/${id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ status: newStatus })
+    });
+    toast(newStatus === 'active' ? '✅ 站点已成功启用' : '⏸ 站点已停用');
+    await refresh();
+  } catch (err) {
+    // 如果 /status 不存在，尝试用完整更新
+    try {
+      await api(`/stations/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ 
+          name: st.name,
+          address: st.address,
+          manager: st.manager,
+          status: newStatus 
+        })
+      });
+      toast(newStatus === 'active' ? '✅ 站点已成功启用' : '⏸ 站点已停用');
+      await refresh();
+    } catch(e2) {
+      toast('操作失败：' + e2.message);
+    }
+  }
+}
+
+async function delStation(id) {
+  if(!confirm('确认删除该站点？下属阿姨数据会一并清空，不可恢复！')) return;
+  try {
+    await api(`/stations/${id}`, {method:'DELETE'});
+    toast('站点已删除');
+    selectedStationId = null;
+    await refresh();
+  } catch(e) { toast('删除失败：'+e.message); }
+}
+
+// ========== 保洁人员 CRUD ==========
+function openWorkerSheet() {
+  currentEditWorker = null;
+  // ✅ 修复：检查是否有站点
+  if (!_stations || _stations.length === 0) {
+    toast('请先添加站点');
+    return;
+  }
+  const stationOpts = _stations.map(s => `<option value="${esc(s.id)}" ${s.id===selectedStationId?'selected':''}>${esc(s.name)}</option>`).join('');
+  document.getElementById('sheet-title').textContent = '新增保洁阿姨';
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="form-item">
+      <label class="form-label">所属站点</label>
+      <select class="form-select" id="wk-station">${stationOpts}</select>
+    </div>
+    <div class="form-item">
+      <label class="form-label">姓名</label>
+      <input class="form-input" id="wk-name" placeholder="阿姨姓名">
+    </div>
+    <div class="form-item">
+      <label class="form-label">联系电话</label>
+      <input class="form-input" id="wk-phone" placeholder="手机号">
+    </div>
+    <div class="form-item">
+      <label class="form-label">服务评分（0-5）</label>
+      <input class="form-input" value="4.8" id="wk-rating">
+    </div>
+    <div class="form-item">
+      <label class="form-label">登录密码</label>
+      <input class="form-input" id="wk-password" type="password" placeholder="至少 6 位">
+    </div>
+    <div class="form-item">
+      <label class="form-label">接单状态</label>
+      <select class="form-select" id="wk-status">
+        <option value="available">接单中</option>
+        <option value="rest">休息中</option>
+      </select>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="saveWorker()">保存</button>
+      <button class="btn btn-outline" onclick="closeSheet()">取消</button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+async function editWorker(wid, sid) {
+  const st = _stations.find(x=>x.id===sid);
+  const wk = st?.workers?.find(x=>x.id===wid);
+  if(!wk) return toast('未找到该保洁员');
+  currentEditWorker = {wk, sid};
+  const stationOpts = _stations.map(s => `<option value="${esc(s.id)}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('');
+  document.getElementById('sheet-title').textContent = '编辑阿姨信息';
+  document.getElementById('sheet-body').innerHTML = `
+    <div class="form-item">
+      <label class="form-label">所属站点</label>
+      <select class="form-select" id="wk-station">${stationOpts}</select>
+    </div>
+    <div class="form-item">
+      <label class="form-label">姓名</label>
+      <input class="form-input" id="wk-name" value="${esc(wk.name)}">
+    </div>
+    <div class="form-item">
+      <label class="form-label">联系电话</label>
+      <input class="form-input" id="wk-phone" value="${esc(wk.phone||'')}">
+    </div>
+    <div class="form-item">
+      <label class="form-label">服务评分</label>
+      <input class="form-input" id="wk-rating" value="${esc(wk.rating)}">
+    </div>
+    <div class="form-item">
+      <label class="form-label">接单状态</label>
+      <select class="form-select" id="wk-status">
+        <option value="available" ${wk.status==='available'?'selected':''}>接单中</option>
+        <option value="rest" ${wk.status==='rest'?'selected':''}>休息中</option>
+      </select>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="saveWorker()">保存修改</button>
+      <button class="btn btn-outline" onclick="closeSheet()">取消</button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+async function saveWorker() {
+  const stationId = document.getElementById('wk-station').value;
+  const name = document.getElementById('wk-name').value.trim();
+  const phone = document.getElementById('wk-phone').value.trim();
+  const rating = Number(document.getElementById('wk-rating').value);
+  const status = document.getElementById('wk-status').value;
+  const password = currentEditWorker ? '' : document.getElementById('wk-password').value;
+  if(!name) return toast('姓名不能为空');
+  if(isNaN(rating) || rating <0 || rating>5) return toast('评分必须0-5之间');
+  if(!currentEditWorker && password.length < 6) return toast('密码至少 6 位');
+  try {
+    if(currentEditWorker) {
+      await api(`/stations/${stationId}/workers/${currentEditWorker.wk.id}`, {
+        method:'PUT',
+        body:JSON.stringify({name,phone,rating,status})
+      });
+      toast('阿姨信息修改成功');
+    } else {
+      await api(`/stations/${stationId}/workers`, {
+        method:'POST',
+        body:JSON.stringify({name,phone,rating,status,password})
+      });
+      toast('新增阿姨成功');
+    }
+    closeSheet();
+    selectedStationId = stationId;
+    await refresh();
+  } catch(e) { toast('操作失败：'+e.message); }
+}
+
+// ========== ✅ 修复 3: toggleWorkerStatus 使用 /status 子路由 ==========
+async function toggleWorkerStatus(wid, sid) {
+  try {
+    const st = _stations.find(s => s.id === sid);
+    const wk = st?.workers?.find(w => w.id === wid);
+    if (!wk) return toast('未找到该保洁员');
+    
+    const newStatus = wk.status === 'available' ? 'rest' : 'available';
+    // 尝试使用专门的 /status 子路由
+    try {
+      await api(`/stations/${sid}/workers/${wid}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status: newStatus })
+      });
+    } catch(e) {
+      // 如果 /status 不存在，使用完整更新
+      await api(`/stations/${sid}/workers/${wid}`, {
+        method: 'PUT',
+        body: JSON.stringify({ 
+          name: wk.name,
+          phone: wk.phone,
+          rating: wk.rating,
+          status: newStatus 
+        })
+      });
+    }
+    toast('状态切换成功');
+    await refresh();
+  } catch(e) { toast('切换失败：'+e.message); }
+}
+
+async function delWorker(wid, sid) {
+  if(!confirm('确认删除该保洁阿姨？数据不可恢复！')) return;
+  try {
+    await api(`/stations/${sid}/workers/${wid}`, {method:'DELETE'});
+    toast('阿姨已删除');
+    await refresh();
+  } catch(e) { toast('删除失败：'+e.message); }
+}
+
+// ========== 订单操作 ==========
+async function doDispatch(orderId, workerId) {
+  try {
+    await api('/orders/' + orderId + '/dispatch', { 
+      method: 'PUT', 
+      body: JSON.stringify({ workerId }) 
+    });
+    toast('指派成功');
+    await loadData(); 
+    updateBadge(); 
+    renderDispatch();
+  } catch(e) { 
+    toast('派单失败：' + e.message); 
+  }
+}
+
+async function completeOrder(orderId) {
+  try {
+    await api('/orders/' + orderId + '/complete', { method: 'PUT' });
+    toast('订单已完结');
+    closeSheet();
+    await loadData(); 
+    updateBadge();
+    refreshCurrentPanel();
+  } catch(e) { 
+    toast('操作失败：' + e.message); 
+  }
+}
+
+async function cancelOrder(orderId) {
+  if (!confirm('确认取消此订单？')) return;
+  try {
+    await api('/orders/' + orderId, { 
+      method: 'DELETE', 
+      body: JSON.stringify({ reason: '企业后台取消' }) 
+    });
+    toast('订单已取消');
+    closeSheet();
+    await loadData(); 
+    updateBadge();
+    refreshCurrentPanel();
+  } catch(e) { 
+    toast('取消失败：' + e.message); 
+  }
+}
+
+// ========== 辅助函数 ==========
+function refreshCurrentPanel() {
+  const activePanel = document.querySelector('.panel.active');
+  if (activePanel) {
+    const id = activePanel.id.replace('panel-', '');
+    switch(id) {
+      case 'dashboard': renderDashboard(); break;
+      case 'dispatch': renderDispatch(); break;
+      case 'orders': renderAllOrders(); break;
+      case 'stations': renderStations(); renderWorkers(); break;
+    }
+  }
+}
+
+// ========== 详情弹窗 ==========
+async function showDetail(orderId) {
+  const o = _allOrders.find(x => x.id === orderId);
+  if (!o) return;
+  const worker = _stations.flatMap(s => s.workers).find(w => w.id === (o.worker_id || o.worker));
+  document.getElementById('sheet-title').textContent = (o.type_name || o.type) + ' · ' + o.id;
+  document.getElementById('sheet-body').innerHTML =
+    `<div class="info-row"><span class="info-key">状态</span><span class="info-val">${badge(o.status)}</span></div>
+    <div class="info-row"><span class="info-key">服务地址</span><span class="info-val">${esc(o.addr)}</span></div>
+    <div class="info-row"><span class="info-key">预约时间</span><span class="info-val">${esc(o.date_str || o.date)} ${esc(o.time_slot || o.time)}</span></div>
+    <div class="info-row"><span class="info-key">客户电话</span><span class="info-val">${esc(o.phone || '—')}</span></div>
+    <div class="info-row"><span class="info-key">服务费用</span><span class="info-val" style="font-weight:700">¥${esc(o.price)}</span></div>
+    ${worker ? `<div class="info-row"><span class="info-key">服务人员</span><span class="info-val">${esc(worker.name)} ★${esc(worker.rating)}</span></div>` : ''}
+    ${o.note ? `<div class="info-row"><span class="info-key">备注</span><span class="info-val">${esc(o.note)}</span></div>` : ''}
+    <div class="info-row"><span class="info-key">派单方式</span><span class="info-val">${o.ai_dispatch ? '模型参与备注' : '人工派单'}</span></div>
+    <div class="action-row">
+      ${o.status === 'enroute' ? `<button class="btn btn-primary" onclick="completeOrder(${jsAttr(o.id)})">完结订单</button>` : ''}
+      ${o.status === 'pending' ? `<button class="btn btn-outline" onclick="cancelOrder(${jsAttr(o.id)})">取消订单</button>` : ''}
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeSheet(e) {
+  if (e && e.target !== document.getElementById('overlay')) return;
+  document.getElementById('overlay').classList.remove('show');
+  currentEditStation = null;
+  currentEditWorker = null;
+}
+
+let refreshTimer = null;
+
+async function enterpriseLogin() {
+  const id = document.getElementById('entId').value.trim();
+  const password = document.getElementById('entPwd').value;
+  if (!id || !password) return toast('请输入账号和密码');
+  try {
+    const user = await api('/enterprise/login', {
+      method: 'POST',
+      body: JSON.stringify({ id, password })
+    });
+    document.getElementById('ent-name').textContent = user.name || id;
+    await enterApp();
+  } catch (e) {
+    toast(e.message || '登录失败');
+  }
+}
+
+async function enterpriseLogout() {
+  await api('/logout', { method: 'POST' }).catch(() => {});
+  if (refreshTimer) clearInterval(refreshTimer);
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+}
+
+async function showReplay() {
+  try {
+    const data = await api('/orders/replay');
+    const base = data.baseline || {};
+    const next = data.weighted || {};
+    const over = data.overrides || {};
+    const outcome = data.outcomes || {};
+    toast(`有坐标 ${data.orders} 单，旧规则冲突 ${base.conflicts}，现行冲突 ${next.conflicts}。完成 ${outcome.done || 0}，按时 ${outcome.onTime || 0}，取消 ${outcome.cancelled || 0}。人工没选第一名 ${outcome.differentCount || over.different || 0} 单`);
+  } catch (e) {
+    toast(e.message || '回放失败');
+  }
+}
+
+async function enterApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  await loadData();
+  renderDashboard();
+  updateBadge();
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(async () => {
+    try {
+      await loadData();
+      updateBadge();
+      refreshCurrentPanel();
+    } catch (e) {}
+  }, 30000);
+}
+
+async function init() {
+  try {
+    const session = await api('/session');
+    if (!session || session.role !== 'enterprise') return;
+    document.getElementById('ent-name').textContent = session.name || '管理员';
+    await enterApp();
+  } catch (e) {}
+}
+
+init();
+</script>
+</body>
+</html>
